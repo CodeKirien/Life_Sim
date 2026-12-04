@@ -39,6 +39,14 @@
     el.querySelector('button').onclick = close;
   }
 
+  // In-game yes/no dialog (browser confirm() is blocked inside some hosts' frames).
+  function ask(msg, yes, onYes, onNo) {
+    const el = layer('overlay', `<div class="card"><p>${esc(msg)}</p><div class="actions"><button class="btn small" data-v="0"><span>CANCEL</span></button><button class="btn small primary" data-v="1"><span>${esc(yes)}</span></button></div></div>`);
+    const off = pushKeys(e => { if (e.key === 'Escape') { e.preventDefault(); done(false); } if (e.key === 'Enter') { e.preventDefault(); done(true); } });
+    function done(v) { off(); el.remove(); if (v) onYes(); else if (onNo) onNo(); }
+    el.querySelectorAll('button').forEach(b => b.onclick = () => done(b.dataset.v === '1'));
+  }
+
   // ── Title ──────────────────────────────────────────────
   function titleScreen() {
     document.body.className = '';
@@ -59,7 +67,7 @@
       if (a === 'cont') { S = sv; startPlaying(); }
       else if (a === 'review') { S = sv; reviewScreen(); }
       else if (a === 'new') {
-        if (sv && !sv.ended && !confirm('Start over? Your current year will be erased.')) return titleScreen();
+        if (sv && !sv.ended) return ask('Start over? Your current year will be erased.', 'START OVER', () => nameScreen(), () => titleScreen());
         nameScreen();
       } else if (a === 'how') { howToPlay(() => titleScreen()); }
     };
@@ -459,7 +467,7 @@
           <div class="acts">${j.applied ? '<span class="msg">APPLIED: interview in a weekday Morning or Afternoon slot</span>' : `<button class="go" data-apply="${d.id}" ${j.reqOk ? '' : 'disabled'}>APPLY</button>`}</div></div>`;
       }).join('');
     body.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => { phone.msg = E.applyJob(S, b.dataset.apply) || 'Applied! Pick "Job interview" on a weekday Morning or Afternoon.'; save(); drawPhone(); });
-    body.querySelectorAll('[data-quit]').forEach(b => b.onclick = () => { if (confirm(`Quit ${E.JOBS[b.dataset.quit].employer}?`)) { E.quitJob(S, b.dataset.quit); phone.msg = 'You quit.'; save(); drawPhone(); } });
+    body.querySelectorAll('[data-quit]').forEach(b => b.onclick = () => ask(`Quit ${E.JOBS[b.dataset.quit].employer}? You'll lose the shifts and any promotion.`, 'QUIT', () => { E.quitJob(S, b.dataset.quit); phone.msg = 'You quit.'; save(); drawPhone(); }));
     body.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { const v = +$('#off-' + b.dataset.off).value; phone.msg = E.requestDayOff(S, b.dataset.off, v) || `Day off approved: ${E.dayLabel(v)}.`; save(); drawPhone(); });
   }
 
