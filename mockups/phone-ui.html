@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Life Sim mockup: Phone UI</title>
+<style>
+  :root{
+    --bg:#f4f1ec; --panel:#ffffff; --ink:#1f2328; --muted:#6b7078; --line:#e4e0d8;
+    --accent:#2f6fde; --accent-soft:#e6eefc; --warn:#c8482f; --warn-soft:#fbe9e5; --good:#2d8a5b;
+    --morning:#f2b13c; --afternoon:#e57b3a; --evening:#7b5bd6; --late:#2b3a67;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{display:grid;grid-template-columns:1fr 380px;gap:28px;max-width:1280px;margin:0 auto;padding:28px}
+  header.top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+  .date h1{margin:0;font-size:30px;letter-spacing:-.5px}
+  .date .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .tag{font-size:12px;padding:3px 9px;border-radius:99px;background:#ece8e1;color:#4a4f57;font-weight:600}
+  .tag.rent{background:var(--warn-soft);color:var(--warn)}
+  .tag.hol{background:#efe7fb;color:#6a44c9}
+  .cash{text-align:right}
+  .cash .amt{font-size:26px;font-weight:700}
+  .cash .note{font-size:13px;color:var(--warn);font-weight:600}
+
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  .slot{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative;overflow:hidden}
+  .slot::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+  .slot .name{font-weight:700;font-size:14px}
+  .slot .hrs{color:var(--muted);font-size:12px}
+  .slot .what{margin-top:8px;font-size:13px;color:var(--muted)}
+  .slot.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .slot.now .what{color:var(--accent);font-weight:600}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:17px}
+  .card .hint{color:var(--muted);font-size:13px;margin-bottom:14px}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;cursor:pointer;background:#fff}
+  .choice:hover{border-color:var(--accent);background:#fbfcff}
+  .choice .t{font-weight:650}
+  .choice .d{font-size:13px;color:var(--muted)}
+  .choice .fx{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .fx span{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+  .fx span.cost{background:var(--warn-soft);color:var(--warn)}
+  .fx span.aff{background:#fde8f1;color:#c23a78}
+  .choice.locked{opacity:.5;cursor:not-allowed}
+  .choice.locked .t::after{content:" 🔒";}
+  .choice.special{border-color:#c9b6f2;background:#faf7ff}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 22px}
+  .stat .row{display:flex;justify-content:space-between;font-size:13px}
+  .stat .row b{font-size:14px}
+  .stat .rank{color:var(--muted)}
+  .bar{height:6px;background:#eeebe5;border-radius:99px;margin-top:5px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+  /* phone */
+  .phone{position:sticky;top:28px;width:360px;height:740px;border-radius:44px;background:#15171b;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+  .screen{height:100%;border-radius:32px;background:#fafafa;overflow:hidden;display:flex;flex-direction:column}
+  .status{display:flex;justify-content:space-between;padding:12px 22px 6px;font-size:12.5px;font-weight:600}
+  .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:10px 18px 14px;border-bottom:1px solid #eee}
+  .app{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#333;position:relative}
+  .app .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;color:#fff}
+  .app .badge{position:absolute;top:-4px;right:6px;background:#e0412f;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 6px}
+  .app.sel .ic{outline:3px solid var(--accent);outline-offset:2px}
+  .thread{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  .thread .who{text-align:center;font-size:12px;color:#888}
+  .msg{max-width:80%;padding:9px 13px;border-radius:18px;font-size:14px}
+  .msg.in{background:#e9e9ee;align-self:flex-start;border-bottom-left-radius:6px}
+  .msg.out{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+  .msg small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+  .notif{margin:0 14px 10px;background:#fff;border:1px solid #eee;border-radius:14px;padding:10px 12px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .notif b{display:block;font-size:12px;color:#888;font-weight:600}
+  .reply{display:flex;gap:8px;padding:10px 14px 18px}
+  .reply button{flex:1;border:1px solid #d9d9df;background:#fff;border-radius:99px;padding:8px;font:inherit;font-size:13px}
+  .label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700;margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <header class="top">
+      <div class="date">
+        <h1>Sunday, April 1</h1>
+        <div class="sub">Day 1 of 365 · Spring</div>
+        <div class="tags">
+          <span class="tag rent">Rent due</span>
+          <span class="tag hol">Easter Sunday</span>
+          <span class="tag hol">April Fools' Day</span>
+          <span class="tag">Weekend</span>
+        </div>
+      </div>
+      <div class="cash">
+        <div class="amt">$1,240</div>
+        <div class="note">Rent −$950 due tonight</div>
+      </div>
+    </header>
+
+    <section class="slots">
+      <div class="slot now" style="--c:var(--morning)"><div class="name">Morning</div><div class="hrs">7am – noon</div><div class="what">Choosing…</div></div>
+      <div class="slot" style="--c:var(--afternoon)"><div class="name">Afternoon</div><div class="hrs">noon – 5pm</div><div class="what">Open</div></div>
+      <div class="slot" style="--c:var(--evening)"><div class="name">Evening</div><div class="hrs">5pm – 10pm</div><div class="what">Open</div></div>
+      <div class="slot" style="--c:var(--late)"><div class="name">Late Night</div><div class="hrs">10pm – 2am</div><div class="what">Open</div></div>
+    </section>
+
+    <section class="card">
+      <h2>What do you do this morning?</h2>
+      <div class="hint">The boxes are still half-unpacked. The city is quiet for a holiday Sunday.</div>
+      <div class="choices">
+        <div class="choice special"><span class="t">Easter brunch at Juniper Café</span><span class="d">Holiday only · Meet the owner</span><div class="fx"><span class="cost">−$18</span><span>Charm +2 (×2 holiday)</span><span class="aff">Meet: Rosa</span></div></div>
+        <div class="choice"><span class="t">Unpack and organize</span><span class="d">Make the place livable</span><div class="fx"><span>Discipline +2</span></div></div>
+        <div class="choice"><span class="t">Run along the river</span><span class="d">Free · Weather: clear</span><div class="fx"><span>Fitness +2</span><span>Courage +1</span></div></div>
+        <div class="choice"><span class="t">Browse job listings</span><span class="d">Opens the Jobs app</span><div class="fx"><span>Unlocks interviews</span></div></div>
+        <div class="choice locked"><span class="t">Library reading room</span><span class="d">Closed for Easter</span><div class="fx"><span>Knowledge +2</span></div></div>
+        <div class="choice locked"><span class="t">Open mic warm-up</span><span class="d">Needs Courage 2</span><div class="fx"><span>Creativity +3</span></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="label">Stats</p>
+      <div class="stats">
+        <div class="stat"><div class="row"><b>Knowledge</b><span class="rank">Rank 1 · Average</span></div><div class="bar"><i style="width:10%"></i></div></div>
+        <div class="stat"><div class="row"><b>Charm</b><span class="rank">Rank 1 · Plain</span></div><div class="bar"><i style="width:25%"></i></div></div>
+        <div class="stat"><div class="row"><b>Courage</b><span class="rank">Rank 1 · Timid</span></div><div class="bar"><i style="width:5%"></i></div></div>
+        <div class="stat"><div class="row"><b>Fitness</b><span class="rank">Rank 1 · Sluggish</span></div><div class="bar"><i style="width:40%"></i></div></div>
+        <div class="stat"><div class="row"><b>Creativity</b><span class="rank">Rank 1 · Dabbler</span></div><div class="bar"><i style="width:15%"></i></div></div>
+        <div class="stat"><div class="row"><b>Discipline</b><span class="rank">Rank 1 · Scattered</span></div><div class="bar"><i style="width:0%"></i></div></div>
+      </div>
+    </section>
+  </main>
+
+  <aside>
+    <div class="phone"><div class="screen">
+      <div class="status"><span>7:02</span><span>Sun Apr 1</span><span>●●● 82%</span></div>
+      <div class="apps">
+        <div class="app sel"><div class="ic" style="background:#34c759">💬</div>Messages<span class="badge">2</span></div>
+        <div class="app"><div class="ic" style="background:#1f6feb">🏦</div>Bank</div>
+        <div class="app"><div class="ic" style="background:#f08c2b">💼</div>Jobs<span class="badge">5</span></div>
+        <div class="app"><div class="ic" style="background:#e5484d">📅</div>Calendar</div>
+        <div class="app"><div class="ic" style="background:#8e6ad8">🗓️</div>Planner</div>
+        <div class="app"><div class="ic" style="background:#2b3a67">⭐</div>Stats</div>
+        <div class="app"><div class="ic" style="background:#d6457c">👥</div>People</div>
+        <div class="app"><div class="ic" style="background:#555">📱</div>Scroll</div>
+      </div>
+      <div class="thread">
+        <div class="who">Landlord · Mr. Okafor</div>
+        <div class="msg in">Welcome to 4B! Reminder: rent is due on the 1st. Today counts 🙂<small>6:48 AM</small></div>
+        <div class="msg in">Also, happy Easter. And no, this isn't an April Fools' joke.<small>6:49 AM</small></div>
+        <div class="msg out">Ha. Sending it today.<small>Draft</small></div>
+      </div>
+      <div class="notif"><b>Mom · 7:01 AM</b>Did you make it there okay? Call me when you're settled ❤️</div>
+      <div class="reply"><button>Reply</button><button>Pay rent</button></div>
+    </div></div>
+  </aside>
+</div>
+</body>
+</html>

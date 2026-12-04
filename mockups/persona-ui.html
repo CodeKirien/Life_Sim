@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Life Sim mockup: Persona-inspired UI</title>
+<style>
+  :root{--ink:#14111f;--ink2:#211c33;--hot:#ff4f6d;--mint:#3ef0c0;--sun:#ffd84a;--paper:#f6f1e7;--dim:#8b85a3}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--ink);color:var(--paper);font:15px/1.4 "Arial Narrow","Helvetica Neue",Arial,sans-serif;overflow:hidden}
+  /* background stripes */
+  body::before{content:"";position:fixed;inset:-50%;background:repeating-linear-gradient(-28deg,transparent 0 70px,rgba(255,79,109,.06) 70px 72px);z-index:0}
+  .bigslash{position:fixed;right:-120px;top:-80px;width:760px;height:1100px;background:var(--hot);transform:rotate(18deg);z-index:0;opacity:.92}
+  .stage{position:relative;z-index:1;display:grid;grid-template-columns:1fr 420px;height:100vh;padding:26px 34px}
+
+  /* date block */
+  .date{position:relative;width:max-content;transform:skewX(-10deg);margin-bottom:22px}
+  .date .num{font:900 120px/0.85 Impact,"Arial Black",sans-serif;color:var(--paper);letter-spacing:-4px;text-shadow:6px 6px 0 var(--hot)}
+  .date .mon{position:absolute;left:8px;top:-14px;font:900 26px Impact,sans-serif;background:var(--mint);color:var(--ink);padding:0 10px}
+  .date .wd{position:absolute;left:190px;bottom:10px;font:900 40px Impact,sans-serif;color:var(--sun)}
+  .date .wd small{display:block;font-size:16px;color:var(--paper);letter-spacing:2px}
+  .daycount{display:inline-block;margin-left:8px;font-weight:700;letter-spacing:3px;color:var(--dim);font-size:13px}
+
+  .events{display:flex;gap:8px;margin:0 0 22px 6px}
+  .ev{padding:4px 14px;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:1px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+  .ev.rent{background:var(--hot);color:#fff}
+  .ev.hol{background:var(--sun);color:var(--ink)}
+  .ev.wk{background:var(--paper);color:var(--ink)}
+
+  /* slot ribbon */
+  .slots{display:flex;gap:4px;margin-bottom:26px}
+  .slot{padding:8px 26px 8px 18px;background:var(--ink2);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,10px 50%);font-weight:800;text-transform:uppercase;letter-spacing:1.5px;font-size:13px;color:var(--dim)}
+  .slot.now{background:var(--mint);color:var(--ink);transform:scale(1.12);margin:0 10px}
+  .slot.done{color:#5c5672}
+
+  /* menu */
+  .menuhead{font:900 34px Impact,sans-serif;transform:skewX(-10deg);margin:0 0 12px 6px}
+  .menuhead span{background:var(--paper);color:var(--ink);padding:0 12px}
+  .menu{display:flex;flex-direction:column;gap:8px;max-width:640px}
+  .opt{position:relative;display:flex;align-items:center;justify-content:space-between;padding:11px 22px;background:var(--ink2);border-left:6px solid transparent;transform:skewX(-10deg);transition:.15s}
+  .opt>*{transform:skewX(10deg)}
+  .opt .t{font-weight:800;font-size:18px;letter-spacing:.3px}
+  .opt .fx{display:flex;gap:6px}
+  .opt .fx b{font-size:12px;padding:2px 8px;background:#2f2847;color:var(--mint);letter-spacing:.5px}
+  .opt .fx b.c{color:var(--hot)}
+  .opt .fx b.a{color:var(--sun)}
+  .opt.sel{background:var(--paper);color:var(--ink);border-left-color:var(--hot);margin-left:26px;box-shadow:-10px 6px 0 var(--hot)}
+  .opt.sel .fx b{background:var(--ink);}
+  .opt.lock{opacity:.4}
+  .opt.special .t::before{content:"★ ";color:var(--sun)}
+  .opt.sel.special .t::before{color:var(--hot)}
+
+  .flavor{margin-top:22px;max-width:620px;padding:14px 20px;background:rgba(0,0,0,.45);border-left:4px solid var(--mint);font-size:16px}
+  .flavor b{color:var(--mint)}
+
+  /* right column */
+  .right{position:relative;display:flex;flex-direction:column;gap:16px;align-items:flex-end}
+  .money{background:var(--ink);padding:10px 22px;transform:skewX(-10deg) rotate(-2deg);box-shadow:8px 8px 0 var(--sun);text-align:right}
+  .money>*{transform:skewX(10deg)}
+  .money .lbl{font-size:12px;letter-spacing:3px;color:var(--dim);font-weight:800}
+  .money .amt{font:900 44px Impact,sans-serif;color:var(--sun)}
+  .money .due{font-size:13px;color:var(--hot);font-weight:800}
+
+  .phone{width:330px;background:var(--ink);border:4px solid var(--paper);border-radius:26px;padding:16px;transform:rotate(4deg);box-shadow:-12px 12px 0 rgba(0,0,0,.5);margin-top:6px}
+  .phone .bar{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-weight:700;margin-bottom:10px}
+  .tabs{display:flex;gap:4px;margin-bottom:12px}
+  .tabs span{flex:1;text-align:center;font-size:11px;font-weight:800;letter-spacing:1px;padding:6px 0;background:var(--ink2);color:var(--dim)}
+  .tabs span.on{background:var(--hot);color:#fff}
+  .tabs span i{font-style:normal;background:var(--sun);color:var(--ink);padding:0 4px;margin-left:3px}
+  .msg{padding:9px 12px;margin-bottom:8px;font-size:14px;max-width:85%;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+  .msg.in{background:var(--paper);color:var(--ink)}
+  .msg.in b{display:block;font-size:11px;color:var(--hot);letter-spacing:1px}
+  .msg.out{background:var(--mint);color:var(--ink);margin-left:auto}
+
+  .stats{width:330px;background:rgba(20,17,31,.92);padding:14px 18px;transform:rotate(-1.5deg)}
+  .stats h3{margin:0 0 8px;font:900 18px Impact,sans-serif;letter-spacing:2px;color:var(--mint)}
+  .st{display:grid;grid-template-columns:92px 1fr 64px;align-items:center;gap:8px;font-size:13px;margin-bottom:5px;font-weight:700}
+  .st .pips{display:flex;gap:3px}
+  .st .pips i{flex:1;height:9px;background:#2f2847;transform:skewX(-20deg)}
+  .st .pips i.on{background:var(--sun)}
+  .st .pips i.part{background:linear-gradient(90deg,var(--sun) 50%,#2f2847 50%)}
+  .st .r{color:var(--dim);font-size:11px;text-align:right;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="bigslash"></div>
+<div class="stage">
+  <div class="left">
+    <div class="date">
+      <div class="mon">APRIL</div>
+      <div class="num">01</div>
+      <div class="wd">SUN<small>MORNING</small></div>
+    </div>
+    <div class="events">
+      <span class="ev rent">Rent due</span>
+      <span class="ev hol">Easter</span>
+      <span class="ev hol">April Fools'</span>
+      <span class="ev wk">Weekend</span>
+      <span class="daycount">DAY 001 / 365</span>
+    </div>
+
+    <div class="slots">
+      <div class="slot now">Morning</div>
+      <div class="slot">Afternoon</div>
+      <div class="slot">Evening</div>
+      <div class="slot">Late Night</div>
+    </div>
+
+    <div class="menuhead"><span>WHAT'S THE MOVE?</span></div>
+    <div class="menu">
+      <div class="opt sel special"><span class="t">Easter brunch · Juniper Café</span><span class="fx"><b class="c">−$18</b><b>CHARM ×2</b><b class="a">NEW FACE</b></span></div>
+      <div class="opt"><span class="t">Unpack the apartment</span><span class="fx"><b>DISCIPLINE +</b></span></div>
+      <div class="opt"><span class="t">Run along the river</span><span class="fx"><b>FITNESS +</b><b>COURAGE +</b></span></div>
+      <div class="opt"><span class="t">Browse job listings</span><span class="fx"><b class="a">JOBS</b></span></div>
+      <div class="opt lock"><span class="t">Open mic warm-up</span><span class="fx"><b class="c">COURAGE 2</b></span></div>
+    </div>
+
+    <div class="flavor">The boxes are still half-unpacked. Down the block, <b>Juniper Café</b> has a chalkboard out front: <i>"Easter brunch, everyone welcome, even new people."</i></div>
+  </div>
+
+  <div class="right">
+    <div class="money"><div class="lbl">CASH</div><div class="amt">$1,240</div><div class="due">RENT −$950 TONIGHT</div></div>
+
+    <div class="phone">
+      <div class="bar"><span>7:02</span><span>●●● 82%</span></div>
+      <div class="tabs"><span class="on">TEXTS<i>2</i></span><span>BANK</span><span>JOBS<i>5</i></span><span>CAL</span></div>
+      <div class="msg in"><b>MR. OKAFOR · LANDLORD</b>Welcome to 4B! Reminder: rent's due on the 1st. Today counts 🙂</div>
+      <div class="msg in"><b>MOM</b>Did you make it okay? Call me when you're settled ❤️</div>
+      <div class="msg out">Made it. Boxes everywhere. Will call tonight.</div>
+    </div>
+
+    <div class="stats">
+      <h3>SOCIAL STATS</h3>
+      <div class="st"><span>KNOWLEDGE</span><span class="pips"><i class="part"></i><i></i><i></i><i></i><i></i></span><span class="r">Average</span></div>
+      <div class="st"><span>CHARM</span><span class="pips"><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="r">Plain</span></div>
+      <div class="st"><span>COURAGE</span><span class="pips"><i class="part"></i><i></i><i></i><i></i><i></i></span><span class="r">Timid</span></div>
+      <div class="st"><span>FITNESS</span><span class="pips"><i class="on"></i><i class="part"></i><i></i><i></i><i></i></span><span class="r">Okay</span></div>
+      <div class="st"><span>CREATIVITY</span><span class="pips"><i class="part"></i><i></i><i></i><i></i><i></i></span><span class="r">Dabbler</span></div>
+      <div class="st"><span>DISCIPLINE</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="r">Scattered</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
