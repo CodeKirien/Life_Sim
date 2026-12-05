@@ -123,6 +123,11 @@ In simulated years, a balanced player gets 1–2 people near the top. A player w
 - Telling someone how you feel, or breaking up, from the phone starts with a call (the skin's call screen). Hang up before they answer and nothing happens; once they pick up, the scene plays in person.
 - The skin's license allows shipping it inside the game but not sharing the files on their own. Matthew chose to keep it in the public repo anyway (December 2026). Credit is optional; it's in the About screen and the README.
 
+## Characters and sprites
+
+- June stays friend-only: she's 74, and nobody else in the cast is close to her age (settled December 2026).
+- Matthew is getting sprites first; the cast gets fitted to them afterwards (looks, ages, and, if a sprite calls for it, gender, pronouns and who they're into). Nothing about appearance is fixed in the scripts yet, so that's cheap. A gender change means rewording that person's pronouns in game/story/ and other people's lines about them.
+
 ## Romance
 
 ### Who's into whom
