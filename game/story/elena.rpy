@@ -82,7 +82,7 @@ label elena_rank4:
 label elena_rank5:
     "Hollins Park, Sunday. Elena's walking a scruffy dog named Biscuit who belongs to Danny."
     elena neutral "My brother asked me to come to his meeting. The family one. Where you say how it was for you."
-    elena "I've spent eleven years being calm for strangers. I don't know how to not be calm for him."
+    elena "I've spent six years being calm for strangers. I don't know how to not be calm for him."
     menu:
         "Maybe the point is to not be calm. Just once.":
             $ ls_resolve(0)
@@ -142,7 +142,7 @@ label elena_rank7:
 # Rank 8: Sunrise
 label elena_rank8:
     "The roof of Harbor General at 6am, after her last full week of nights. She got the teaching job."
-    elena neutral "Eleven years. I watched the sun come up from this roof maybe five hundred times, and every single time I was too tired to look at it."
+    elena neutral "Six years. I watched the sun come up from this roof maybe three hundred times, and every single time I was too tired to look at it."
     elena "I'm going to miss it. Isn't that stupid?"
     menu:
         "It's not stupid. You can miss it and still be done with it.":

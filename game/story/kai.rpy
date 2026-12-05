@@ -16,7 +16,7 @@ label kai_rank1:
         "A day that needs a drink with a tiny umbrella in it.":
             $ ls_resolve(0)
             kai happy "Oh, I LIKE you. I'm Kai. Umbrellas are in the back. Hold on."
-            "He comes back with three umbrellas in one glass."
+            "She comes back with three umbrellas in one glass."
         "Honestly? Long. Just a beer is fine.":
             $ ls_resolve(1)
             kai neutral "Respect. Kai. One honest beer, coming up."
@@ -28,7 +28,7 @@ label kai_rank1:
 # Rank 2: The Regulars
 label kai_rank2:
     kai neutral "Okay, game. Every person at this bar has a secret. Guess theirs."
-    "He nods at an older man in a fedora, nursing the same whiskey for an hour."
+    "She nods at an older man in a fedora, nursing the same whiskey for an hour."
     kai "Him. Go."
     menu:
         "Retired magician. Still carries a dove, just in case.":
@@ -44,40 +44,40 @@ label kai_rank2:
 
 # Rank 3: Karaoke Rules
 label kai_rank3:
-    "Lucky Seven Karaoke, Kai's night off. He's already picked three songs for you."
+    "Lucky Seven Karaoke, Kai's night off. She's already picked three songs for you."
     kai neutral "Rule one: no ballads before midnight. Rule two: if you're going to be bad, be bad at full volume."
     "Your song comes up. It's very, very high."
     menu:
         "Go for the high note. Miss it spectacularly.":
             $ ls_resolve(0)
-            "You miss it by a whole key. Kai is on his knees laughing. The room gives you a standing ovation."
+            "You miss it by a whole key. Kai is on her knees laughing. The room gives you a standing ovation."
             kai happy "THAT'S what I'm talking about."
         "Drop it an octave and sing it safe.":
             $ ls_resolve(1)
             kai neutral "Rule two, rule two! ...Fine. Solid. Very responsible singing."
-        "Hand him the mic. You're not doing this.":
+        "Hand her the mic. You're not doing this.":
             $ ls_resolve(2)
             kai sad "Wow. Okay. More for me, I guess."
-            "He sings it great. He looks a little disappointed anyway."
+            "She sings it great. She looks a little disappointed anyway."
     return
 
 # Rank 4: The Knife
 label kai_rank4:
-    "Kai's prepping garnishes before open. He's using a chef's knife, not a bar knife. His hands are very fast and very sure."
+    "Kai's prepping garnishes before open. She's using a chef's knife, not a bar knife. Her hands are very fast and very sure."
     "You've seen that kind of knife work on cooking shows. On people with very fancy restaurants."
     kai neutral "What? Why are you looking at me like that?"
     menu:
         "You're good with that. Just saying. You don't have to tell me anything.":
             $ ls_resolve(0)
             kai happy "...Thanks for not asking."
-            "He's quiet for a while. Then: \"Miami. Long story. Not tonight.\" It's more than he's ever said."
+            "She's quiet for a while. Then: \"Miami. Long story. Not tonight.\" It's more than she's ever said."
         "Were you a chef?":
             $ ls_resolve(1)
             kai neutral "I was a lot of things. Now I'm a bartender. Want a lime wheel?"
         "Come on, there's a story there. Spill.":
             $ ls_resolve(2)
             kai sad "There's a story everywhere. Doesn't mean you get it."
-            "The bar gets very busy, very fast, at his end."
+            "The bar gets very busy, very fast, at her end."
     return
 
 # Rank 5: Mari
@@ -99,19 +99,19 @@ label kai_rank5:
         "💗 For what it's worth, I'd go with you. As backup. As whatever you need." if ls_show(3):
             $ ls_resolve(3)
             kai blush "...As whatever I need. Careful. I might take you up on that."
-            "His next stone skips four times."
+            "Her next stone skips four times."
     return
 
 # Rank 6: The Kitchen
 label kai_rank6:
     "Monday. The Lantern is closed. Kai let you in the back."
-    "He's cooking. Really cooking. Three burners, a pan of something with saffron, a tasting spoon in his teeth."
+    "She's cooking. Really cooking. Three burners, a pan of something with saffron, a tasting spoon in her teeth."
     kai neutral "Two Michelin inspectors ate at my father's place the night I walked out. I made the sauce. He sent it back. In front of everyone."
     kai "Haven't cooked for anyone since. Until now. Taste."
     menu:
-        "Taste it slowly. Tell him what you actually taste.":
+        "Taste it slowly. Tell her what you actually taste.":
             $ ls_resolve(0)
-            "Saffron, orange peel, something smoky. You tell him. He closes his eyes."
+            "Saffron, orange peel, something smoky. You tell her. She closes her eyes."
             kai happy "That's it. That's exactly it. He never once told me what he tasted. Just what was wrong."
         "It's incredible.":
             $ ls_resolve(1)
@@ -119,19 +119,19 @@ label kai_rank6:
         "Your dad was probably just stressed about the inspectors.":
             $ ls_resolve(2)
             kai sad "Yeah. That's what everyone says. Thanks."
-            "He turns off the burners."
+            "She turns off the burners."
     return
 
 # Rank 7: The Toast
 label kai_rank7:
     kai neutral "I said yes to the wedding. Mari wants me to give a toast. A toast. In front of him."
     kai "I've got two versions. One where I'm funny and nobody gets hurt. One where I say true things."
-    "He hands you two napkins covered in handwriting."
+    "She hands you two napkins covered in handwriting."
     menu:
         "Funny first. True at the end. One line. For Mari.":
             $ ls_resolve(0)
             kai happy "Funny first, true at the end. That's a cocktail, that's literally how you build a cocktail."
-            "He writes it on a third napkin. It's perfect."
+            "She writes it on a third napkin. It's perfect."
         "The funny one. Keep it safe.":
             $ ls_resolve(1)
             kai neutral "Safe. Yeah. ...Feels like a missed shot, though."
@@ -140,13 +140,13 @@ label kai_rank7:
             kai sad "It's Mari's wedding. Not my therapy session."
         "💗 Read me the true one. I want to hear what you sound like when you mean it." if ls_show(3):
             $ ls_resolve(3)
-            "He reads it. His voice goes rough on the last line."
+            "She reads it. Her voice goes rough on the last line."
             kai blush "You're dangerous, you know that? You make me want to say true things out loud."
     return
 
 # Rank 8: Miami
 label kai_rank8:
-    "Your phone buzzes at 2am. A video. Kai at a wedding, holding a mic, his tie loose."
+    "Your phone buzzes at 2am. A video. Kai at a wedding, holding a mic, her tie loose."
     "Funny first. Then: \"Mari, you're the only person who never asked me to be someone else. I hope he never asks you, either.\""
     "In the background, an older man in a chef's coat is wiping his eyes. Then the video ends. A text follows."
     kai neutral "He hugged me. He said the sauce was good. Eight years late. I don't know what to do with that."
@@ -168,10 +168,10 @@ label kai_rank9:
     kai neutral "The owner said I can use the place on Mondays. A supper club. Twelve seats. I cook. For real."
     kai "Tonight's the test run. You're the only guest. Be harsh. Be my dad, but nicer."
     menu:
-        "Eat everything. Tell him the one course that isn't ready yet, and why.":
+        "Eat everything. Tell her the one course that isn't ready yet, and why.":
             $ ls_resolve(0)
             kai happy "The fish. You're right. It's the fish. It was always going to be the fish."
-            "He writes it down. He's smiling like a man with a plan."
+            "She writes it down. She's smiling like a woman with a plan."
         "It's all perfect. Open tomorrow.":
             $ ls_resolve(1)
             kai neutral "Nothing's perfect. But I like that you think so."
@@ -188,9 +188,9 @@ label kai_rank9:
 # Rank 10: Twelve Seats
 label kai_rank10:
     "Opening night of \"Mondays at the Lantern.\" Twelve seats. Booked solid for six weeks."
-    "Mari flew up from Miami. She's in seat one. She keeps telling strangers \"that's my brother.\""
+    "Mari flew up from Miami. She's in seat one. She keeps telling strangers \"that's my sister.\""
     kai neutral "Last course. Off the menu. It's called \"The Regular.\""
-    "He sets it in front of you. Grapefruit, a secret, and a tiny umbrella."
+    "She sets it in front of you. Grapefruit, a secret, and a tiny umbrella."
     menu:
         "You did it, Kai.":
             $ ls_resolve(0)
@@ -220,7 +220,7 @@ label kai_hangout3:
 
 # Hangout, from Rank 4
 label kai_hangout4:
-    "He chops limes faster than you can follow, but slower than he could. You notice the knife work. He notices you noticing."
+    "She chops limes faster than you can follow, but slower than she could. You notice the knife work. She notices you noticing."
     return
 
 # Hangout, from Rank 4
@@ -230,7 +230,7 @@ label kai_hangout5:
 
 # Hangout, from Rank 7
 label kai_hangout6:
-    "After close, he cooks for you on the bar's one hot plate. It's the best thing you've eaten in this city."
+    "After close, she cooks for you on the bar's one hot plate. It's the best thing you've eaten in this city."
     return
 
 # Hangout, from Rank 7
@@ -242,7 +242,7 @@ label kai_hangout7:
 label kai_moment_kai_test:
     "After close, Kai locks the door and lights one candle on the bar."
     kai neutral "Five bites. Things I haven't cooked in eight years. You're the first person who gets to taste them."
-    "The third bite makes you put down your fork and just sit there. Kai pretends not to be watching your face. He's watching your face."
+    "The third bite makes you put down your fork and just sit there. Kai pretends not to be watching your face. She's watching your face."
     return
 
 
@@ -252,9 +252,9 @@ label kai_moment_kai_test:
 label kai_rank10_romance:
     $ ls_cg('kai-rank10')
     "Opening night of \"Mondays at the Lantern.\" Twelve seats. Booked solid for six weeks."
-    "Mari flew up from Miami. She's in seat one, next to you. She keeps telling strangers \"that's my brother, and that's his person.\""
+    "Mari flew up from Miami. She's in seat one, next to you. She keeps telling strangers \"that's my sister, and that's her person.\""
     kai neutral "Last course. Off the menu. It's called \"The Regular.\""
-    "He sets it in front of you. Grapefruit, a secret, and a tiny umbrella. On the umbrella, in his handwriting: \"Stay.\""
+    "She sets it in front of you. Grapefruit, a secret, and a tiny umbrella. On the umbrella, in her handwriting: \"Stay.\""
     menu:
         "I'm staying. I love you.":
             $ ls_resolve(0)
@@ -292,7 +292,7 @@ label kai_kiss:
     "Outside The Lantern, under the red sign that buzzes."
     kai blush "I make people drinks so I don't have to say what I'm feeling. Let me try something else."
     $ ls_cg('kai-kiss')
-    "He kisses you. He tastes like grapefruit. Of course he does."
+    "She kisses you. She tastes like grapefruit. Of course she does."
     return
 
 # Milestone: a night together (fades to black)
@@ -300,14 +300,14 @@ label kai_night:
     kai blush "My place is above a laundromat. It's warm and it smells like dryer sheets. Come up?"
     with Fade(0.8, 0.6, 0.8)
     $ ls_cg('kai-morning')
-    "In the morning he makes eggs with saffron because he can, and feeds you off the spatula."
+    "In the morning she makes eggs with saffron because she can, and feeds you off the spatula."
     return
 
 # Caught: they found out about [other_name]
 label kai_jealous:
     kai angry "Funny thing about bartenders. Everybody tells us everything. Somebody told me about you and [other_name]."
-    kai "I don't do jealous. I left a whole city so I wouldn't have to be the guy waiting by the door."
-    kai sad "Tell me I'm not that guy again."
+    kai "I don't do jealous. I left a whole city so I wouldn't have to be the one waiting by the door."
+    kai sad "Tell me I'm not that person again."
     return
 
 # They end it
@@ -320,12 +320,12 @@ label kai_breakup:
 label kai_dumped:
     kai sad "Ah."
     kai "No, I get it. I'd break up with a bartender too. Terrible hours."
-    "He makes a joke of it. He doesn't flip the bottle once the rest of the night."
+    "She makes a joke of it. She doesn't flip the bottle once the rest of the night."
     return
 
 # Before a secret date
 label kai_secret:
-    kai neutral "Hey. I hear things at the bar. Aren't you with someone? I'm not a secret kind of guy."
+    kai neutral "Hey. I hear things at the bar. Aren't you with someone? I'm not the secret kind."
     return
 
 # A date spot Kai loves

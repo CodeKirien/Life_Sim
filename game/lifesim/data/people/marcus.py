@@ -45,7 +45,7 @@ PERSON = {
         },
     ],
     'free': [{'days': [2, 4], 'slots': ['evening']}, {'days': [0], 'slots': ['afternoon', 'evening']}],
-    'meetTeaser': 'Ironside Gym. A big guy in a knee brace is coaching strangers who didn\'t ask to be coached.',
+    'meetTeaser': 'Ironside Gym. A guy in glasses and a knee brace is coaching strangers who didn\'t ask to be coached.',
     'loves': ['gym', 'basketball', 'run', 'cook', 'skate'],
     'likes': ['newfood', 'climbing', 'horror', 'swim'],
     'hates': ['thrift', 'pottery', 'museum'],

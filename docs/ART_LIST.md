@@ -9,7 +9,7 @@ Each placeholder background shows the exact file it's waiting for in its top-rig
 | Kind | Folder | Format | Size |
 | --- | --- | --- | --- |
 | Backgrounds | `game/images/bg/` | `.webp` (JPEG quality is fine) | 1920×1080 |
-| Character sprites | `game/images/sprites/<person>/` | `.png` with a transparent background | any size; they're scaled to stand about 860 px tall (on a 1080 px screen). About 760×1400 or taller works well. |
+| Character sprites | `game/images/sprites/<person>/` | `.webp` or `.png` with a transparent background | any size; they're scaled to stand about 860 px tall (on a 1080 px screen). About 760×1400 or taller works well. |
 | Key art (CGs) | `game/images/cg/` | `.webp` (or `.png`, `.jpg`) | 1920×1080 |
 | City map | `game/images/map/` | `.webp` | 1300×940 (it's scaled to fit that box) |
 
@@ -31,7 +31,7 @@ Each placeholder background shows the exact file it's waiting for in its top-rig
 | Community Garden | `garden-day.webp`, `garden-evening.webp`, `garden-night.webp` | Raised beds, a tool shed, and plot 14 with the strange purple tomatoes. |
 | Eastside Library | `library-day.webp`, `library-evening.webp`, `library-night.webp` | A radiator that ticks, a window table, a lot of quiet. |
 | Harbor College | `college-day.webp`, `college-evening.webp`, `college-night.webp` | Brick buildings, a quad, and night classes for people with day jobs. |
-| Ironside Gym | `gym-day.webp`, `gym-evening.webp`, `gym-night.webp` | Chalk, clanking plates, and a big guy in a knee brace coaching strangers. |
+| Ironside Gym | `gym-day.webp`, `gym-evening.webp`, `gym-night.webp` | Chalk, clanking plates, and a guy in a knee brace coaching strangers. |
 | Dellwood Courts | `dellwood-day.webp`, `dellwood-evening.webp`, `dellwood-night.webp` | Outdoor courts, a public pool, a rec center, and a bouldering gym. |
 | Hollins Park | `park-day.webp`, `park-evening.webp`, `park-night.webp` | A fountain, a pond, a rink in winter, cherry trees in spring. |
 | Riverside Path | `river-day.webp`, `river-evening.webp`, `river-night.webp` | A long path by the water. Smells like rain and diesel. |
@@ -46,18 +46,34 @@ Each placeholder background shows the exact file it's waiting for in its top-rig
 
 ## Character sprites: 8 people × 6 expressions (48 files)
 
-Each folder needs `neutral.png`, `happy.png`, `sad.png`, `angry.png`, `surprised.png` and `blush.png`.
+Each folder holds `neutral`, `happy`, `sad`, `angry`, `surprised` and `blush`, as `.webp` or `.png` (the game checks `.webp` first). Seven of the eight are done (December 2026), fitted from the sprite packs in the Life Sim Drive folder. Only June is still on her placeholder: none of the packs has anyone near 74.
 
-| Person | Folder | Who they are |
-| --- | --- | --- |
-| Rosa Delgado | `game/images/sprites/rosa/` | Runs Juniper Café, which her mother opened in 1989. Works too much. Has no patience for people who tell her what she wants to hear. |
-| Theo Park | `game/images/sprites/theo/` | Lives across the hall. Works days at Spin Cycle Records. Hosts the Thursday open mic at The Lantern and has never once played it himself. |
-| Nia Okafor | `game/images/sprites/nia/` | PhD candidate in urban ecology, studying why some streets are ten degrees hotter than others. The landlord's daughter. Sharp, dry, and running on fumes. |
-| Marcus Bell | `game/images/sprites/marcus/` | Bus mechanic by day, gym fixture by dawn. Played semi-pro ball overseas until his knee said no. Has a nine-year-old named Kiara and a joke for every feeling. |
-| June Whitaker | `game/images/sprites/june/` | Seventy-four. Retired botanist and illustrator. Keeps a plot at the community garden and a kettle on at all hours. Goes to bed by nine. |
-| Kai Moreno | `game/images/sprites/kai/` | Runs the bar at The Lantern like a magic act. Knows everyone's order and nobody's business. Never talks about Miami, or the kitchen he walked out of. |
-| Elena Voss | `game/images/sprites/elena/` | Eleven years in the Harbor General ER, mostly nights. Lives on diner coffee and gallows humor. Her brother Danny is eight months sober, and she counts every one. |
-| Jordan Hale | `game/images/sprites/jordan/` | Shoots strangers on the street with a film camera older than they are. Has had nine gallery rejections this year and framed every one of them. Their mom still thinks it's a phase. |
+The finished sprites are 950×1075, framed waist-up with the eyes 380 px from the top and the faces scaled to match. If you swap one in, keep that framing so people stand at the same size.
+
+| Person | Folder | Look (from the sprite) | Source |
+| --- | --- | --- | --- |
+| Rosa Delgado | `game/images/sprites/rosa/` | Late 20s. Blonde bob, pink cami, denim shorts. | spr2 pack: body 1 with the face overlays |
+| Theo Park | `game/images/sprites/theo/` | Mid 20s. Messy dark hair, grey overshirt over a white tee, backpack strap. | Slice of Life pack: Haru's expression busts |
+| Nia Okafor | `game/images/sprites/nia/` | Late 20s. Big natural curls, black bodysuit, olive cargo pants. | spr4 pack: body 1 with the face overlays |
+| Marcus Bell | `game/images/sprites/marcus/` | Early 30s. Wavy brown hair, glasses, black turtleneck, long coat, ring on a chain. | Slice of Life pack: Ryo's expression busts |
+| June Whitaker | `game/images/sprites/june/` | Seventy-four. Still the placeholder. | none yet |
+| Kai Moreno | `game/images/sprites/kai/` | Late 20s. Long crimson hair, tan skin, choker, purple plaid crop shirt, black skirt, fishnets. | NekoPix "Gothic Girl" |
+| Elena Voss | `game/images/sprites/elena/` | Late 20s. Wild red hair over her eyes, ear piercings, grey turtleneck under a black crop top. | Maihi by AR_0, "casual" outfit |
+| Jordan Hale | `game/images/sprites/jordan/` | Mid 20s. Short blonde curls, sleeveless black turtleneck, red camera-bag strap. | spr3 pack, folder 2: body 10 with the face overlays |
+
+Which source image became which expression:
+
+| Person | neutral | happy | sad | angry | surprised | blush |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rosa | face smile1 | face happy | face sad1 | face angry1 | face confused1 | face smile3 |
+| Theo | Haru_Netural | Haru_Smiling | Haru_Sad | Haru_Annoyed | Haru_Surprised | Haru_Flustered |
+| Nia | face smile1 | face happy1 | face sad1 | face angry1 | face confused | face happy2 |
+| Marcus | Ryo_Netural | Ryo_Smiling | Ryo_Sad | Ryo_Angry | Ryo_Shocked | Ryo_Flustered |
+| Kai | silence | smile | sad | angry | scared | blush |
+| Elena | happy brows, neutral mouth | happy brows, grin | sad brows, sad mouth | angry brows, angry mouth | happy brows, "o" mouth | sad brows, smile, blush marks |
+| Jordan | face smile7 | face smile10 | face sad3 | face angry4 | face sus1 | face smile9 |
+
+Not used: spr1 (red bob), the summer sprite, Nina, Sora, Mira and Kaede from the Slice of Life pack, KURO (non-commercial only), and the SCHOOL series (school uniforms; this cast is adults). They're still in Drive if someone new joins the cast.
 
 Their colors (used for name tags and highlights): Rosa orange, Theo mint, Nia yellow, Marcus periwinkle, June lavender, Kai pink, Elena lime, Jordan sky blue. Matching an outfit accent to the color helps.
 

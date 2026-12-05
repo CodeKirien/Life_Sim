@@ -9,7 +9,7 @@
 
 # Rank 1: Spotter
 label marcus_rank1:
-    "You're mid-rep and losing. A big hand catches the bar."
+    "You're mid-rep and losing. A hand catches the bar. Its owner is wearing glasses at the gym, which feels like a choice."
     marcus neutral "Whoa, whoa. You were about to fold up like a lawn chair, friend."
     marcus "Marcus. I'm here every Monday, Wednesday, Friday. I'm like a gym ghost. With better knees. Well. One better knee."
     menu:

@@ -120,4 +120,9 @@ The playthroughs (`game/tests/smoke.rpy`) start a new game and visit the map, a 
 ## Credits
 
 - Phone UI: Ren'Py Phone Skins (Midnight) by Julius Schmidt, https://juliusschmidt.itch.io/renpy-phone-skin-dark
+- Character sprites:
+  - Kai: "Gothic Girl" sprite pack by NekoPix
+  - Elena: Maihi sprite by AR_0
+  - Rosa, Nia and Jordan: the spr2, spr4 and spr3 sprite packs by ARTIST NAME NEEDED (their license asks for credit; the name wasn't in the files)
+  - Theo and Marcus: Haru and Ryo from the Slice of Life sprite pack by ARTIST NAME NEEDED
 - Fonts: Oswald, Space Mono, Inter and Liberation Sans, under the SIL Open Font License

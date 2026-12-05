@@ -127,6 +127,14 @@ In simulated years, a balanced player gets 1–2 people near the top. A player w
 
 - June stays friend-only: she's 74, and nobody else in the cast is close to her age (settled December 2026).
 - Matthew is getting sprites first; the cast gets fitted to them afterwards (looks, ages, and, if a sprite calls for it, gender, pronouns and who they're into). Nothing about appearance is fixed in the scripts yet, so that's cheap. A gender change means rewording that person's pronouns in game/story/ and other people's lines about them.
+- The sprites came in (December 2026) and the cast was fitted to them. Who got which pack, and why:
+  - Kai is a woman now, from the NekoPix "Gothic Girl" pack: a bartender at a bar with a stage suits that look, and the pack's tan skin and Latina read keep Kai Moreno's Miami family. Her lines, bio and ending were reworded to she/her, and her sister Mari now calls her "my sister". She's still into men and nonbinary people, so every player still has at least four possible partners.
+  - Nia keeps everything: the spr4 pack is a Black woman with big natural curls, which already fit Nia Okafor.
+  - Rosa (spr2), Jordan (spr3) and Elena (Maihi) keep their names, genders and stories. Elena's ER career is six years instead of eleven, so it fits a woman in her late 20s.
+  - Theo and Marcus use the only two grown men in the packs, Haru and Ryo from Slice of Life. Marcus is no longer "a big guy": he's lean, wears glasses, and still has the knee brace, the bus depot and Kiara.
+  - June stays on her placeholder: nobody in the packs is near 74.
+  - Left out: KURO (non-commercial only), the SCHOOL series (they're in school uniforms, and this cast is adults), and the spare spr1, summer, Nina, Sora, Mira and Kaede sprites.
+  - All seven are framed the same way (waist-up, faces the same size), so people don't change size from scene to scene. The busts (Theo, Marcus) reach the bottom of the frame and fade out at the sides, where the dialogue box mostly covers them.
 
 ## Romance
 

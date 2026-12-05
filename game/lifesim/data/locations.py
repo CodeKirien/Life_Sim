@@ -116,7 +116,7 @@ LOCATIONS = [
         'icon': '🏋️',
         'palette': ['#5a5f66', '#22252a'],
         'scene': 'interior',
-        'blurb': 'Chalk, clanking plates, and a big guy in a knee brace coaching strangers.',
+        'blurb': 'Chalk, clanking plates, and a guy in a knee brace coaching strangers.',
         'places': ['Ironside Gym'],
     },
     {

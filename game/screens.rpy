@@ -579,6 +579,7 @@ screen about():
                 text "[gui.about!t]"
             text _("Fonts: Oswald, Space Mono and Inter, under the SIL Open Font License.")
             text _("Phone UI: Ren'Py Phone Skins (Midnight) by Julius Schmidt. Its font, Liberation Sans, is under the SIL Open Font License.")
+            text _("Character art: Kai from the \"Gothic Girl\" pack by NekoPix. Elena from Maihi by AR_0. Rosa, Nia and Jordan from the spr sprite packs, and Theo and Marcus from the Slice of Life pack (artist credits to come).")
             text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]") size 18 color LS_DIM
 
 

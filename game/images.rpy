@@ -2,7 +2,7 @@
 # See docs/ART_LIST.md for the full list and sizes.
 #
 #   images/bg/<location>-<day|evening|night>.webp   then images/bg/<location>.webp
-#   images/sprites/<person>/<expression>.png        then images/sprites/<person>/neutral.png
+#   images/sprites/<person>/<expression>.webp|.png  then images/sprites/<person>/neutral.webp|.png
 #   images/cg/<id>.webp                             full-screen key art, shown by $ ls_cg("<id>") in a scene
 #   images/map/city-<day|evening|night>.webp        then images/map/city.webp
 #
@@ -28,7 +28,8 @@ init -5 python:
 
     for _pid in E.PEOPLE:
         for _ex in LS_EXPRESSIONS:
-            _f = ls_first('images/sprites/%s/%s.png' % (_pid, _ex), 'images/sprites/%s/neutral.png' % _pid,
+            _f = ls_first('images/sprites/%s/%s.webp' % (_pid, _ex), 'images/sprites/%s/%s.png' % (_pid, _ex),
+                          'images/sprites/%s/neutral.webp' % _pid, 'images/sprites/%s/neutral.png' % _pid,
                           'images/placeholder/sprites/%s-%s.png' % (_pid, _ex))
             # Real sprites can be any size: they're scaled to stand about 860px tall.
             renpy.image((_pid, _ex), Transform(_f, fit='contain', xysize=(760, 860)))
@@ -38,7 +39,7 @@ init -5 python:
 
     def ls_face(pid):
         """A small head-and-shoulders crop of someone's neutral sprite, for map pins and the phone."""
-        return Transform('%s neutral' % pid, crop=(0.15, 0.0, 0.7, 0.55), crop_relative=True, fit='contain', xysize=(64, 64))
+        return Transform('%s neutral' % pid, crop=(0.22, 0.1, 0.56, 0.5), crop_relative=True, fit='contain', xysize=(64, 64))
 
     def ls_stage(loc, tod=None, pid=None, mood='neutral'):
         """Set the scene: a location's background, and optionally one person at center."""
