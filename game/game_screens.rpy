@@ -230,10 +230,19 @@ init -5 python:
         return (int(LS_MAP_X + l['x'] / 100.0 * 1300 * LS_MAP_Z), int(LS_MAP_Y + l['y'] / 100.0 * 940 * LS_MAP_Z))
 
     def ls_round_face(pid, d=34, met=True):
-        f = Transform(ls_face(pid), xysize=(d, d))
-        if not met:
-            f = Transform(f, matrixcolor=BrightnessMatrix(-1.0))
-        return AlphaMask(f, Transform("gui/d/face_mask.png", xysize=(d, d)))
+        def make():
+            f = Transform(ls_face(pid), xysize=(d, d))
+            if not met:
+                f = Transform(f, matrixcolor=BrightnessMatrix(-1.0))
+            return AlphaMask(f, Transform("gui/d/face_mask.png", xysize=(d, d)))
+        return ls_memo(('face', pid, d, met), make)
+
+    def ls_map_layers(tod):
+        """The blurred backdrop and the masked map for a time of day."""
+        city = 'city ' + tod
+        return ls_memo(('map', tod), lambda: (
+            Transform(city, fit='cover', xysize=(1920, 1080), blur=24, matrixcolor=TintMatrix("#9a8ca8") * SaturationMatrix(1.2)),
+            AlphaMask(Transform(city, xysize=(1521, 1100), matrixcolor=SaturationMatrix(1.15)), "gui/d/mapmask.png")))
 
 screen city_map():
     tag ls_main
@@ -242,10 +251,10 @@ screen city_map():
     default sel = ls_default_sel(ls_opts)
     $ shifts = E.shifts_at(gs, gs['day'], E.SLOTS[gs['slot']])
     $ work_loc = next((o['loc'] for o in ls_opts if o['kind'] == 'shift'), None)
-    $ city = 'city ' + ls_tod
+    $ map_bg, map_fg = ls_map_layers(ls_tod)
     add Solid(LS_INK)
-    add Transform(city, fit='cover', xysize=(1920, 1080), blur=24, matrixcolor=TintMatrix("#9a8ca8") * SaturationMatrix(1.2))
-    add AlphaMask(Transform(city, xysize=(1521, 1100), matrixcolor=SaturationMatrix(1.15)), "gui/d/mapmask.png") xpos LS_MAP_X ypos LS_MAP_Y
+    add map_bg
+    add map_fg xpos LS_MAP_X ypos LS_MAP_Y
     use ls_leaks(warm=True, pink=True)
     # The pins. Places with nothing on right now are dimmed.
     for l in LD.locations:
@@ -414,7 +423,7 @@ screen location(loc_id):
             padding (0, 0)
             background None
             action ls_pick(o)
-            add (Transform(img, matrixcolor=BrightnessMatrix(-1.0)) if not met else img)
+            add (ls_dark(img) if not met else img)
         frame:
             xalign xs[i]
             xoffset 40

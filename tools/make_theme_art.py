@@ -31,12 +31,12 @@ def radial(size, color, inner=0.0, power=1.6):
     return im
 
 
-# Scanlines: a 4px tile, one faint light line.
-scan = Image.new('RGBA', (4, 4))
-for x in range(4):
-    for y in range(2):
-        scan.putpixel((x, y), (255, 255, 255, 8))
-save(scan, 'scan.png')
+# Scanlines: a faint light line every 4px. Full-screen, because tiling a tiny image costs thousands of draws a frame.
+scan = Image.new('RGBA', (1920, 1080))
+for y in range(1080):
+    if y % 4 < 2:
+        scan.paste((255, 255, 255, 8), (0, y, 1920, y + 1))
+save(scan, 'scan_full.png')
 
 # Vignette: dark edges, clear middle.
 vig = Image.new('RGBA', (W // 4, H // 4))

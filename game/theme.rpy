@@ -36,9 +36,23 @@ init -20 python:
     def ls_glass(dark=False):
         return Frame("gui/d/glass_dark.png" if dark else "gui/d/glass.png", 8, 8)
 
+    # Screens run again on every hover. A displayable built fresh each time is drawn from scratch each time,
+    # so the costly ones (blurs, masks, tints) are built once and reused.
+    LS_MEMO = {}
+
+    def ls_memo(key, make):
+        d = LS_MEMO.get(key)
+        if d is None:
+            d = LS_MEMO[key] = make()
+        return d
+
+    def ls_dark(img):
+        """A person you haven't met: their sprite as a black silhouette."""
+        return ls_memo(('dark', img), lambda: Transform(img, matrixcolor=BrightnessMatrix(-1.0)))
+
     def ls_leak(kind, x, y, w, h):
         """A soft light leak, added on top of what's under it."""
-        return Transform("gui/d/leak_%s.png" % kind, xpos=x, ypos=y, xysize=(w, h), blend="add")
+        return ls_memo(('leak', kind, x, y, w, h), lambda: Transform("gui/d/leak_%s.png" % kind, xpos=x, ypos=y, xysize=(w, h), blend="add"))
 
     def ls_cap(t):
         """Captions are spaced-out capitals."""
@@ -83,7 +97,7 @@ style ls_label is ls_mono:
 
 screen ls_fx():
     zorder 150
-    add Tile("gui/d/scan.png")
+    add "gui/d/scan_full.png"
     add "gui/d/vignette.png"
     add Solid(LS_LINE) xpos 28 ypos 28 xsize 1864 ysize 1
     add Solid(LS_LINE) xpos 28 ypos 1051 xsize 1864 ysize 1
