@@ -1,5 +1,5 @@
 # Test-only helpers: jump straight into a prepared game state. Not included in builds (see options.rpy).
-# Used by game/tests/smoke.rpy, and handy from the console (Shift+O): renpy.jump("debug_romance")
+# Used by tests/smoke.rpy, and handy from the console (Shift+O): renpy.jump("debug_romance")
 
 init python:
     def debug_state(pid=None, rank=8, gender='man', ready=True, day_kind=None):

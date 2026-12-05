@@ -115,7 +115,7 @@ RENPY_SDK=~/renpy-8.x-sdk tools/test.sh  # all of the above, Ren'Py lint, and fo
 
 The simulator prints, for each strategy, how often a year ends in eviction, plus average money, stat ranks, how far people get, where the time went, and how relationships went.
 
-The playthroughs (`game/tests/smoke.rpy`) start a new game and visit the map, a location and every phone tab. They also confess to Rosa at Rank 9, go on a date, and spend a day at home to see the result and day cards. Screenshots land in `tests/shots/`. On Linux without a display, `test.sh` uses `xvfb-run`.
+The playthroughs (`tests/smoke.rpy`) start a new game and visit the map, a location and every phone tab. They also confess to Rosa at Rank 9, go on a date, and spend a day at home to see the result and day cards. Screenshots land in `tests/shots/`. On Linux without a display, `test.sh` uses `xvfb-run`.
 
 ## Credits
 

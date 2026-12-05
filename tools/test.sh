@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lint, the engine simulator, and the automated playthroughs (game/tests/smoke.rpy) with screenshots.
+# Lint, the engine simulator, and the automated playthroughs (tests/smoke.rpy, copied into game/ only while they run) with screenshots.
 #
 #   RENPY_SDK=~/renpy-8.x-sdk tools/test.sh            # everything
 #   RENPY_SDK=... tools/test.sh romance                # one playthrough
@@ -16,6 +16,10 @@ mkdir -p "$SHOTS"
 
 python3 tools/check_data.py
 python3 tools/simulate.py 6 > /dev/null && echo "simulate: ok"
+
+# The playthroughs use test syntax from Ren'Py 8.2+, so they live outside game/ and are only copied in here.
+cp tests/smoke.rpy game/tests/zz_smoke.rpy
+trap 'rm -f game/tests/zz_smoke.rpy game/tests/zz_smoke.rpyc' EXIT
 
 ( cd "$SDK" && SDL_VIDEODRIVER=dummy ./renpy.sh "$ROOT" lint ) | tail -5
 

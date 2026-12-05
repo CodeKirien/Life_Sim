@@ -48,8 +48,12 @@ init -20 python:
 # ── Text styles ─────────────────────────────────────────
 
 # ♥ ★ ☀ and friends are drawn as text symbols; only real emoji (💗 🎂) use the emoji font.
-style default:
-    prefer_emoji False
+# (prefer_emoji is Ren'Py 8.2+; older versions skip it.)
+init 1 python:
+    try:
+        style.default.prefer_emoji = False
+    except Exception:
+        pass
 
 
 style ls_text is text:
