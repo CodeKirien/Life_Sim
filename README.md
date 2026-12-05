@@ -12,7 +12,7 @@ Rated for mature themes (romance, drinking, grief). Nothing explicit: the big mo
 2. Open the Ren'Py Launcher, set "Projects Directory" to the folder that holds this one, pick **Life Sim**, then **Launch Project**.
 
 - **Controls:** click, or use the arrow keys to move between map pins and options, Enter or Space to pick, P for the phone, Esc to go back.
-- **Saves:** Ren'Py's save and load screens, plus quick save. The ☰ button on the map opens the game menu.
+- **Saves:** six slots a page, each with a still of where you were. Esc (or "Esc menu" at the bottom of the map) opens the game menu.
 - **Rollback:** scroll the mouse wheel up (or press Page Up) to reread dialogue. You can't roll back past a choice the game has acted on, so a caught affair stays caught.
 
 ## Art
@@ -46,11 +46,14 @@ The web build is around 30 MB before real art and takes a few seconds to start. 
 ```
 game/
   script.rpy          the day loop: map → place → activity → scene → day card
-  characters.rpy      everyone's name tag and color
+  characters.rpy      everyone's name tag
   images.rpy          art slots and placeholder fallbacks; the stage helpers (ls_stage, ls_cg)
   game_screens.rpy    the top bar, city map, locations, the cards between scenes, year in review
   phone.rpy           the phone: texts, bank, jobs, calendar, planner, stats, people, LOVE
-  gui.rpy, screens.rpy, options.rpy   Ren'Py's own menus and settings, in the game's colors
+  theme.rpy           the look: colors, fonts, glass panels, light leaks, scanlines, the thin frame
+  gui.rpy, screens.rpy, options.rpy   Ren'Py's own menus (dialogue, choices, title, save/load, settings, log)
+  fonts/              Oswald, Space Mono and Inter (SIL Open Font License, see the OFL-*.txt files)
+  gui/d/              the theme's textures, drawn by tools/make_theme_art.py
   story/              every line of dialogue, as Ren'Py labels
     <person>.rpy      Rank 1–10 scenes, hangouts, dated moments, romance scenes and date lines
     dates.rpy         one scene per date spot
@@ -65,6 +68,7 @@ tools/
   simulate.py         plays whole years headless to check balance
   check_data.py       every scene the engine can ask for exists; every place, stat and spot is real
   test.sh             data check, simulator, Ren'Py lint and the playthroughs, with screenshots
+  make_theme_art.py   redraws the theme textures in game/gui/d/ (needs Pillow)
   to_renpy.js         the one-time converter from the HTML version (kept as a record; see its header)
 docs/DECISIONS.md     design decisions and tuning
 docs/ART_LIST.md      every art file the game looks for
@@ -104,9 +108,9 @@ A choice in a rank or date scene tells the engine how it went: each option start
 python3 tools/check_data.py              # scene labels and data references
 python3 tools/simulate.py 20             # all strategies
 python3 tools/simulate.py 20 romance     # one: mixed | worker | social | slacker | romance | cheater
-RENPY_SDK=~/renpy-8.x-sdk tools/test.sh  # all of the above, Ren'Py lint, and three playthroughs with screenshots
+RENPY_SDK=~/renpy-8.x-sdk tools/test.sh  # all of the above, Ren'Py lint, and four playthroughs with screenshots
 ```
 
 The simulator prints, for each strategy, how often a year ends in eviction, plus average money, stat ranks, how far people get, where the time went, and how relationships went.
 
-The playthroughs (`game/tests/smoke.rpy`) start a new game and visit the map, a location and every phone tab. They also confess to Rosa at Rank 9 and go on a date. Screenshots land in `tests/shots/`. On Linux without a display, `test.sh` uses `xvfb-run`.
+The playthroughs (`game/tests/smoke.rpy`) start a new game and visit the map, a location and every phone tab. They also confess to Rosa at Rank 9, go on a date, and spend a day at home to see the result and day cards. Screenshots land in `tests/shots/`. On Linux without a display, `test.sh` uses `xvfb-run`.

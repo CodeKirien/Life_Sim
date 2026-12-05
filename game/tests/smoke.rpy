@@ -12,7 +12,7 @@ init python:
 testcase new_game:
     pause 1.0
     $ shot("00-title")
-    click "Start"
+    click "New game"
     pause 1.5
     type "Sam"
     keysym "K_RETURN"
@@ -45,6 +45,35 @@ testcase new_game:
     $ shot("08-phone-plan")
     run Function(ls_close_phone)
     pause 0.5
+    run ShowMenu('save')
+    pause 1.0
+    $ shot("09a-save")
+    keysym "K_ESCAPE"
+    pause 0.5
+    run ShowMenu('preferences')
+    pause 1.0
+    $ shot("09b-settings")
+    keysym "K_ESCAPE"
+    pause 0.5
+
+# Spends a whole day at home, to see the result and day cards.
+testcase day:
+    run Start("debug_romance")
+    pause until screen "city_map" timeout 20
+    $ _k = [o for o in E.options(gs) if o['loc'] == 'home' and not o.get('locked')][0]['key']
+    run SetVariable('ls_test_act', ('do', _k, None))
+    advance until screen "result_card" timeout 60
+    pause 0.6
+    $ shot("30-result")
+    advance until screen "city_map" timeout 30
+    $ gs['slot'] = 3
+    $ _k = [o for o in E.options(gs) if o['loc'] == 'home' and not o.get('locked')][0]['key']
+    run SetVariable('ls_test_act', ('do', _k, None))
+    advance until screen "day_card" timeout 60
+    pause 0.8
+    $ shot("31-day")
+    advance until screen "city_map" timeout 30
+    pause 0.5
 
 testcase romance:
     run Start("debug_romance")
@@ -56,6 +85,9 @@ testcase romance:
     pause 1.0
     $ shot("11-cafe")
     run SetVariable('ls_test_act', ('do', 'hangout:rosa', None))
+    pause until screen "say" timeout 20
+    pause 1.2
+    $ shot("11b-dialogue")
     advance until screen "choice" timeout 60
     pause 0.5
     $ shot("12-rank9-menu")

@@ -7,8 +7,8 @@ default ls_phone_pick = None
 default ls_phone_msg = ''
 default ls_phone_dates_for = None
 
-define LS_TABS = [('texts', 'TEXTS'), ('bank', 'BANK'), ('jobs', 'JOBS'), ('cal', 'CAL'), ('plan', 'PLANNER'), ('stats', 'STATS'), ('people', 'PEOPLE'), ('love', '♥ LOVE')]
-define LS_MARK_COLORS = {'rent': "#ff4f6d", 'event': "#ffd84a", 'bday': "#ff8fc8", 'shift': "#3ef0c0", 'invite': "#ff8fc8", 'moment': "#ff8fc8", 'person': "#8b85a3", 'done': "#5d5775"}
+define LS_TABS = [('texts', 'TEXTS'), ('bank', 'BANK'), ('jobs', 'JOBS'), ('cal', 'CAL'), ('plan', 'PLAN'), ('stats', 'STATS'), ('people', 'PEOPLE'), ('love', '♥ LOVE')]
+define LS_MARK_COLORS = {'rent': "#ff5aa5", 'event': "#ffc56b", 'bday': "#ff8fc8", 'shift': "#7ff0e6", 'invite': "#ff8fc8", 'moment': "#ff8fc8", 'person': "#a99fb8", 'done': "#6d6380"}
 
 init -5 python:
     def ls_phone_go(tab):
@@ -146,94 +146,125 @@ screen phone():
     modal True
     zorder 60
     $ unread = len([t for t in gs['texts'] if not t['read']])
+    $ tab_name = dict(LS_TABS)[ls_phone_tab].replace('♥ ', '')
     button:
         xfill True
         yfill True
-        background Solid("#14111fa0")
+        background Solid("#0e0816c8")
         action Function(ls_close_phone)
+    vbox:
+        xpos 130
+        ypos 440
+        spacing 10
+        text "← → SWITCH APPS" style "ls_mono" size 15
+        text "ESC / P PUT IT AWAY" style "ls_mono" size 15
+    vbox:
+        xanchor 1.0
+        xpos 1790
+        ypos 440
+        spacing 10
+        text "♥ = A SPOT THEY LOVE" style "ls_mono" size 15 xalign 1.0
+        text "DATES RAISE CLOSENESS" style "ls_mono" size 15 xalign 1.0
     frame:
+        at ls_phone_in
         xalign 0.5
-        yalign 0.5
-        xsize 1180
+        ypos 40
+        xsize 1000
         ysize 1000
         padding (0, 0)
-        background Solid(LS_INK)
+        background Frame("gui/d/phone.png", 50, 50)
+        # Status bar and the notch.
+        add Solid("#07040b") xalign 0.5 ypos 16 xysize (150, 30)
+        text ("%s" % E.SLOT_NAME[E.SLOTS[min(gs['slot'], 3)]].upper()) style "ls_mono" size 14 color LS_PAPER xpos 48 ypos 20
+        textbutton "✕ CLOSE":
+            xanchor 1.0
+            xpos 952
+            ypos 12
+            action Function(ls_close_phone)
+            background None
+            text_style "ls_mono"
+            text_size 14
+            text_color LS_PAPER
+            text_hover_color LS_HOT
+        # Header: today, the app, money.
         vbox:
-            frame:
-                xfill True
-                padding (28, 16)
-                background Solid(LS_HOT)
-                hbox:
-                    xfill True
-                    text ("%s · %s" % (E.day_label(gs['day']), E.SLOT_NAME[E.SLOTS[min(gs['slot'], 3)]])) size 22 bold True color LS_INK yalign 0.5
-                    hbox:
-                        xalign 1.0
-                        spacing 24
-                        text E.money(gs['cash']) size 24 bold True color LS_INK yalign 0.5
-                        textbutton "CLOSE ✕" action Function(ls_close_phone) text_size 22 text_bold True text_color LS_INK text_hover_color LS_PAPER yalign 0.5
-            hbox:
-                spacing 4
-                xfill True
-                for tid, tname in LS_TABS:
-                    button:
-                        padding (16, 12)
-                        background Solid(LS_INK3 if ls_phone_tab == tid else LS_INK2)
-                        hover_background Solid("#3d3459")
-                        action Function(ls_phone_go, tid)
-                        text (tname + (" (%d)" % unread if tid == 'texts' and unread else "")) size 19 bold True color (LS_SUN if ls_phone_tab == tid else LS_PAPER)
-            viewport:
-                xfill True
-                yfill True
-                scrollbars "vertical"
-                mousewheel True
-                draggable True
-                yinitial (1.0 if ls_phone_tab == 'texts' and ls_phone_thread else 0.0)
-                frame:
-                    xfill True
-                    padding (30, 20)
+            xpos 48
+            ypos 70
+            text ls_cap(E.day_label(gs['day'])) style "ls_mono" size 15 substitute False
+            text tab_name style "ls_head" size 56 outlines ls_fringe(3)
+        text E.money(gs['cash']) style "ls_head" size 42 color (LS_HOT if gs['cash'] < 0 else LS_SUN) outlines [] xanchor 1.0 xpos 952 ypos 92
+        # The apps.
+        hbox:
+            xalign 0.5
+            ypos 160
+            spacing 2
+            for tid, tname in LS_TABS:
+                $ on = ls_phone_tab == tid
+                button:
+                    padding (12, 12)
                     background None
-                    vbox:
+                    foreground (Transform(Solid(LS_HOT), ysize=3, yalign=1.0) if on else None)
+                    action Function(ls_phone_go, tid)
+                    text (tname + (" %d" % unread if tid == 'texts' and unread else "")) style "ls_mono" size 14 kerning 2 color (LS_HOT if on else LS_DIM) hover_color LS_PAPER
+        add Solid(LS_LINE) xsize 1000 ysize 2 ypos 212
+        viewport:
+            xpos 48
+            ypos 226
+            xsize 904
+            ysize 744
+            scrollbars "vertical"
+            mousewheel True
+            draggable True
+            yinitial (1.0 if ls_phone_tab == 'texts' and ls_phone_thread else 0.0)
+            vbox:
+                xsize 892
+                spacing 12
+                null height 4
+                if ls_phone_msg:
+                    frame:
                         xfill True
-                        spacing 12
-                        if ls_phone_msg:
-                            frame:
-                                xfill True
-                                padding (16, 10)
-                                background Solid("#3ef0c022")
-                                text ls_q(ls_phone_msg) size 21 bold True color LS_MINT substitute False
-                        if ls_phone_tab == 'texts':
-                            use phone_texts
-                        elif ls_phone_tab == 'bank':
-                            use phone_bank
-                        elif ls_phone_tab == 'jobs':
-                            use phone_jobs
-                        elif ls_phone_tab == 'cal':
-                            use phone_cal
-                        elif ls_phone_tab == 'plan':
-                            use phone_plan
-                        elif ls_phone_tab == 'stats':
-                            use phone_stats
-                        elif ls_phone_tab == 'people':
-                            use phone_people
-                        elif ls_phone_tab == 'love':
-                            use phone_love
+                        padding (16, 10)
+                        background Frame("gui/d/outline.png", 4, 4)
+                        text ls_q(ls_phone_msg) style "ls_text" size 20 color LS_MINT substitute False
+                if ls_phone_tab == 'texts':
+                    use phone_texts
+                elif ls_phone_tab == 'bank':
+                    use phone_bank
+                elif ls_phone_tab == 'jobs':
+                    use phone_jobs
+                elif ls_phone_tab == 'cal':
+                    use phone_cal
+                elif ls_phone_tab == 'plan':
+                    use phone_plan
+                elif ls_phone_tab == 'stats':
+                    use phone_stats
+                elif ls_phone_tab == 'people':
+                    use phone_people
+                elif ls_phone_tab == 'love':
+                    use phone_love
+                null height 20
+        add Solid("#fff4e680") xalign 0.5 yalign 1.0 yoffset -12 xysize (160, 5)
     key "K_ESCAPE" action Function(ls_close_phone)
     key "p" action Function(ls_close_phone)
     key "P" action Function(ls_close_phone)
     key "K_RIGHT" action Function(ls_phone_go, LS_TABS[([t for t, _ in LS_TABS].index(ls_phone_tab) + 1) % len(LS_TABS)][0])
     key "K_LEFT" action Function(ls_phone_go, LS_TABS[([t for t, _ in LS_TABS].index(ls_phone_tab) - 1) % len(LS_TABS)][0])
 
+transform ls_phone_in:
+    yoffset 60 alpha 0.0
+    easein 0.25 yoffset 0 alpha 1.0
+
 
 screen ls_h4(t):
-    text t size 20 bold True color LS_HOT
+    text ls_cap(t) style "ls_mono" size 15 color LS_HOT substitute False
 
 
 screen ls_pcard(color=LS_INK3):
     frame:
         xfill True
-        padding (22, 16)
-        background Solid(LS_INK2)
-        foreground Transform(Solid(color), xsize=6)
+        padding (26, 18)
+        background Frame("gui/d/glass.png", 8, 8)
+        foreground Transform(Solid(color), xsize=4)
         vbox:
             spacing 6
             xfill True
@@ -245,9 +276,9 @@ screen phone_texts():
         textbutton ls_q("← " + E.contact_name(ls_phone_thread)) action SetVariable('ls_phone_thread', None) text_size 24 text_bold True text_color LS_SUN substitute False
         for t in [x for x in gs['texts'] if x['from'] == ls_phone_thread]:
             frame:
-                xmaximum 900
+                xmaximum 760
                 padding (20, 14)
-                background Solid(LS_INK3)
+                background Frame("gui/d/glass.png", 8, 8)
                 vbox:
                     spacing 6
                     text ls_q(E.day_label(t['day'])) size 15 bold True color LS_DIM substitute False
@@ -271,13 +302,13 @@ screen phone_texts():
             button:
                 xfill True
                 padding (20, 12)
-                background Solid(LS_INK2)
-                hover_background Solid(LS_INK3)
+                background Frame("gui/d/glass.png", 8, 8)
+                hover_background Frame("gui/d/outline_pink.png", 4, 4)
                 action Function(ls_open_thread, t['from'])
                 hbox:
                     xfill True
                     vbox:
-                        xmaximum 900
+                        xmaximum 760
                         text ls_q(E.contact_name(t['from'])) size 24 bold True color (E.PEOPLE[t['from']]['color'] if t['from'] in E.PEOPLE else LS_PAPER) substitute False
                         text ls_q(t['body'][:110] + ('…' if len(t['body']) > 110 else '')) size 19 color LS_DIM substitute False
                     if n:
@@ -365,15 +396,15 @@ screen phone_cal():
     hbox:
         xalign 0.5
         spacing 30
-        textbutton "◀" action SetVariable('ls_phone_month', max(0, mi - 1)) sensitive (mi > 0) text_size 30
-        text E.MONTHS[m].upper() size 34 bold True yalign 0.5
-        textbutton "▶" action SetVariable('ls_phone_month', min(len(months) - 1, mi + 1)) sensitive (mi < len(months) - 1) text_size 30
+        textbutton "‹" text_font LS_F_MONO action SetVariable('ls_phone_month', max(0, mi - 1)) sensitive (mi > 0) text_size 40
+        text E.MONTHS[m].upper() style "ls_head" size 44 yalign 0.5
+        textbutton "›" text_font LS_F_MONO action SetVariable('ls_phone_month', min(len(months) - 1, mi + 1)) sensitive (mi < len(months) - 1) text_size 40
     $ cells = [None] * days[0]['wd'] + days
     $ cells = cells + [None] * ((7 - len(cells) % 7) % 7)
     hbox:
         spacing 4
         for h in ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']:
-            text h size 16 bold True color LS_DIM xsize 150
+            text h style "ls_mono" size 14 min_width 124
     vbox:
         spacing 4
         for r in range(len(cells) // 7):
@@ -381,15 +412,15 @@ screen phone_cal():
                 spacing 4
                 for c in cells[r * 7:r * 7 + 7]:
                     if c is None:
-                        null width 150 height 96
+                        null width 124 height 88
                     else:
                         $ mk = ls_day_markers(c['index'])
                         $ today = c['index'] == gs['day']
                         button:
-                            xysize (150, 96)
+                            xysize (124, 88)
                             padding (8, 4)
                             background Solid(LS_INK3 if today or ls_phone_pick == c['index'] else ("#1b1729" if c['index'] < gs['day'] else LS_INK2))
-                            hover_background Solid("#3d3459")
+                            hover_background Solid("#3a2850")
                             foreground (Transform(Solid(LS_HOT), ysize=5) if today else None)
                             action SetVariable('ls_phone_pick', c['index'])
                             vbox:
@@ -416,14 +447,14 @@ screen phone_plan():
     use ls_h4("THE WEEK AHEAD")
     hbox:
         spacing 4
-        null width 150
+        null width 124
         for sl in E.SLOTS:
-            text E.SLOT_NAME[sl].upper() size 16 bold True color LS_DIM xsize 228
+            text E.SLOT_NAME[sl].upper() style "ls_mono" size 13 min_width 188
     for d in range(gs['day'], min(len(E.DAYS), gs['day'] + 7)):
         hbox:
             spacing 4
             frame:
-                xysize (150, 92)
+                xysize (124, 92)
                 padding (8, 6)
                 background Solid(LS_INK3 if d == gs['day'] else LS_INK2)
                 foreground (Transform(Solid(LS_HOT), xsize=5) if d == gs['day'] else None)
@@ -435,7 +466,7 @@ screen phone_plan():
                 $ done = d == gs['day'] and si < gs['slot']
                 $ its = [{'t': '✓ ' + (gs['today'].get(sl) or {}).get('label', ''), 'c': 'done'}] if done else [x for x in E.slot_plan(gs, d, sl) if x['c'] != 'event']
                 frame:
-                    xysize (228, 92)
+                    xysize (188, 92)
                     padding (8, 6)
                     background Solid(LS_INK2)
                     vbox:
@@ -455,9 +486,9 @@ screen phone_stats():
                 text st['name'].upper() size 24 bold True
                 text ("RANK %d · %s" % (st['rank'], st['title'].upper())) size 20 bold True color LS_MINT xalign 1.0
             fixed:
-                xysize (1080, 12)
-                add Solid("#ffffff18")
-                add Solid(LS_MINT) xsize max(1, int(1080 * st['progress']))
+                xysize (880, 8)
+                add Solid("#fff4e618")
+                add Solid(LS_MINT) xsize max(1, int(880 * st['progress']))
             text ls_q(("Maxed out." if st['next'] is None else "%d / %d to %s" % (st['pts'], st['next'], E.STAT[sid]['ranks'][st['rank']])) + " · Raised by: " + ls_stat_raisers(sid)) size 17 color LS_DIM substitute False
     use ls_h4("BONUS DAYS")
     for b in LD.config['bonusRules']:
@@ -510,13 +541,13 @@ screen phone_love():
         use ls_pcard(pdef['color']):
             hbox:
                 xfill True
-                text ls_q("♥ " + pdef['name']) size 30 bold True color pdef['color'] substitute False
+                text ls_q("♥ " + pdef['name']).upper() style "ls_head" size 40 color LS_HOT outlines LS_GLOW substitute False
                 text ls_q(pdef['title']) size 18 bold True color LS_DIM xalign 1.0 substitute False
             text ("Closeness: %d/100%s" % (ro['closeness'], ' · on thin ice' if ro['closeness'] < 35 else (' · solid' if ro['closeness'] >= 75 else ''))) size 21 bold True color (LS_HOT if ro['closeness'] < 35 else LS_PAPER)
             fixed:
-                xysize (1000, 12)
-                add Solid("#ffffff18")
-                add Solid(pdef['color']) xsize max(1, int(1000 * ro['closeness'] / 100.0))
+                xysize (840, 8)
+                add Solid("#fff4e618")
+                add Solid(pdef['color']) xsize max(1, int(840 * ro['closeness'] / 100.0))
             text ("Together since %s · %d date%s%s" % (E.day_label(ro['since']), ro['dates'], '' if ro['dates'] == 1 else 's', (' · %d days since you saw them' % ro['daysApart']) if ro['daysApart'] > 6 else '')) size 19
             if ro['milestones']:
                 text ("Milestones: " + ' · '.join(ms[m] for m in ro['milestones'])) size 19 color LS_FX['love']

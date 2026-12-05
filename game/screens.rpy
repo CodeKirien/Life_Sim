@@ -84,16 +84,18 @@ style frame:
 
 ## Say screen ##################################################################
 ##
-## The say screen is used to display dialogue to the player. It takes two
-## parameters, who and what, which are the name of the speaking character and
-## the text to be displayed, respectively. (The who parameter can be None if no
-## name is given.)
-##
-## This screen must create a text displayable with id "what", as Ren'Py uses
-## this to manage text display. It can also create displayables with id "who"
-## and id "window" to apply style properties.
+## Dialogue fades up from the bottom of the screen: the speaker's name big, what
+## they do beside it, the line underneath.
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#say
+
+init python:
+    # Name → what they are, shown beside the name ("ROSA  THE CAFÉ OWNER").
+    def ls_role(who):
+        for p in LD.people:
+            if who in (p['short'], p['name']):
+                return p['title']
+        return None
 
 screen say(who, what):
 
@@ -101,14 +103,15 @@ screen say(who, what):
         id "window"
 
         if who is not None:
-
-            window:
-                id "namebox"
+            hbox:
                 style "namebox"
+                spacing 22
                 text who id "who"
+                $ role = ls_role(who)
+                if role:
+                    text role.upper() style "ls_mono" size 16 color LS_DIM yalign 0.78
 
         text what id "what"
-
 
     ## If there's a side image, display it above the text. Do not display on the
     ## phone variant - there's no room.
@@ -132,42 +135,37 @@ style namebox_label is say_label
 style window:
     xalign 0.5
     xfill True
-    yalign gui.textbox_yalign
-    ysize gui.textbox_height
-
-    background Image("gui/textbox.png", xalign=0.5, yalign=1.0)
+    yalign 1.0
+    ysize 400
+    background Frame("gui/d/textbox.png", 0, 0)
 
 style namebox:
-    xpos gui.name_xpos
-    xanchor gui.name_xalign
-    xsize gui.namebox_width
-    ypos gui.name_ypos
-    ysize gui.namebox_height
-
-    background Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
-    padding gui.namebox_borders.padding
+    xpos 300
+    ypos 100
 
 style say_label:
-    properties gui.text_properties("name", accent=True)
-    xalign gui.name_xalign
-    yalign 0.5
+    font LS_F_HEAD
+    size 62
+    color LS_PAPER
+    outlines ls_fringe(3)
+    kerning 1
 
 style say_dialogue:
-    properties gui.text_properties("dialogue")
-
-    xpos gui.dialogue_xpos
-    xsize gui.dialogue_width
-    ypos gui.dialogue_ypos
-
+    font LS_F_BODY
+    size 38
+    color LS_PAPER
+    line_spacing 8
+    xpos 300
+    xsize 1320
+    ypos 196
+    outlines [(2, "#0e081660", 0, 1)]
     adjust_spacing False
 
+style say_thought:
+    color "#fff4e6c8"
+
+
 ## Input screen ################################################################
-##
-## This screen is used to display renpy.input. The prompt parameter is used to
-## pass a text prompt in.
-##
-## This screen must create an input displayable with id "input" to accept the
-## various input parameters.
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#input
 
@@ -177,39 +175,57 @@ screen input(prompt):
     window:
 
         vbox:
-            xanchor gui.dialogue_text_xalign
-            xpos gui.dialogue_xpos
-            xsize gui.dialogue_width
-            ypos gui.dialogue_ypos
+            xpos 300
+            xsize 1320
+            ypos 150
+            spacing 18
 
             text prompt style "input_prompt"
             input id "input"
+            add Solid(LS_HOT) xsize 520 ysize 2
 
 style input_prompt is default
 
 style input_prompt:
-    xalign gui.dialogue_text_xalign
-    properties gui.text_properties("input_prompt")
+    font LS_F_HEAD
+    size 52
+    color LS_PAPER
+    outlines ls_fringe(3)
 
 style input:
-    xalign gui.dialogue_text_xalign
-    xmaximum gui.dialogue_width
+    font LS_F_BODY
+    size 44
+    color LS_HOT
+    xmaximum 1320
 
 
 ## Choice screen ###############################################################
 ##
-## This screen is used to display the in-game choices presented by the menu
-## statement. The one parameter, items, is a list of objects, each with caption
-## and action fields.
+## Numbered rows with a hairline underneath; the one you're on gets a pink bar.
+## Flirting choices (they start with 💗) get a ♥ tag.
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#choice
 
 screen choice(items):
     style_prefix "choice"
 
+    add "gui/d/shade.png" xalign 0.5 yalign 0.42 xysize (1700, 900)
     vbox:
-        for i in items:
-            textbutton i.caption action i.action
+        for n, i in enumerate(items):
+            $ flirt = i.caption.startswith(u"💗")
+            $ cap = i.caption[1:].strip() if flirt else i.caption
+            button:
+                action i.action
+                hbox:
+                    spacing 26
+                    text ("%02d" % (n + 1)) style "choice_num"
+                    text cap style "choice_button_text" xmaximum (880 if flirt else 1040)
+                    if flirt:
+                        frame:
+                            yalign 0.5
+                            padding (10, 2)
+                            background Frame("gui/d/outline_pink.png", 4, 4)
+                            text "♥ FLIRT" style "ls_mono" size 14 color LS_HOT
 
 
 style choice_vbox is vbox
@@ -218,45 +234,58 @@ style choice_button_text is button_text
 
 style choice_vbox:
     xalign 0.5
-    ypos 405
-    yanchor 0.5
-
-    spacing gui.choice_spacing
+    yalign 0.4
+    xsize 1180
+    spacing 4
 
 style choice_button is default:
-    properties gui.button_properties("choice_button")
-    background Solid("#14111fe6")
-    hover_background Solid("#ff4f6d")
-    padding (40, 16)
+    xfill True
+    padding (30, 20, 30, 20)
+    background Solid("#0e081688")
+    hover_background Fixed(Solid("#0e0816c0"), Frame("gui/d/row_on.png", 0, 0), Solid(LS_HOT, xsize=4))
+    foreground Transform(Solid(LS_LINE), ysize=2, yalign=1.0)
+    hover_foreground Transform(Solid(LS_HOT), ysize=2, yalign=1.0)
+    activate_sound None
 
 style choice_button_text is default:
-    properties gui.text_properties("choice_button")
+    font LS_F_BODY
+    size 31
+    color "#fff4e6e0"
+    hover_color "#ffffff"
+    line_spacing 4
+    yalign 0.5
+
+style choice_num is default:
+    font LS_F_MONO
+    size 17
+    color LS_DIM
+    hover_color LS_HOT
+    yalign 0.5
+    min_width 36
 
 
 ## Quick Menu screen ###########################################################
 ##
-## The quick menu is displayed in-game to provide easy access to the out-of-game
-## menus.
+## A quiet row of links, bottom right.
 
 screen quick_menu():
 
     ## Ensure this appears on top of other screens.
     zorder 100
 
-    if quick_menu and not renpy.get_screen("city_map") and not renpy.get_screen("location"):
+    if quick_menu and not any(renpy.get_screen(s) for s in ("city_map", "location", "rank_card", "date_card", "day_card", "result_card", "review_screen", "how_to_play")):
 
         hbox:
             style_prefix "quick"
             style "quick_menu"
 
-            textbutton _("Back") action Rollback()
-            textbutton _("History") action ShowMenu('history')
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Save") action ShowMenu('save')
-            textbutton _("Q.Save") action QuickSave()
-            textbutton _("Q.Load") action QuickLoad()
-            textbutton _("Prefs") action ShowMenu('preferences')
+            textbutton _("BACK") action Rollback()
+            textbutton _("LOG") action ShowMenu('history')
+            textbutton _("AUTO") action Preference("auto-forward", "toggle")
+            textbutton _("SKIP") action Skip() alternate Skip(fast=True, confirm=True)
+            textbutton _("SAVE") action ShowMenu('save')
+            textbutton _("LOAD") action ShowMenu('load')
+            textbutton _("⚙") action ShowMenu('preferences')
 
 
 ## This code ensures that the quick_menu screen is displayed in-game, whenever
@@ -270,14 +299,24 @@ style quick_button is default
 style quick_button_text is button_text
 
 style quick_menu:
-    xalign 0.5
+    xalign 1.0
+    xoffset -64
     yalign 1.0
+    yoffset -44
+    spacing 14
 
 style quick_button:
-    properties gui.button_properties("quick_button")
+    padding (8, 6)
+    background None
 
 style quick_button_text:
-    properties gui.text_properties("quick_button")
+    font LS_F_MONO
+    size 15
+    kerning 3
+    color LS_DIM
+    hover_color LS_HOT
+    selected_color LS_PAPER
+    insensitive_color "#4d4560"
 
 
 ################################################################################
@@ -286,69 +325,54 @@ style quick_button_text:
 
 ## Navigation screen ###########################################################
 ##
-## This screen is included in the main and game menus, and provides navigation
-## to other menus, and to start the game.
+## The tabs across the top of the game menu.
 
 screen navigation():
 
-    vbox:
+    hbox:
         style_prefix "navigation"
-
-        xpos gui.navigation_xpos
-        yalign 0.5
-
-        spacing gui.navigation_spacing
+        xalign 0.5
+        ypos 72
+        spacing 64
 
         if main_menu:
-
-            textbutton _("Start") action Start()
-
+            textbutton _("NEW GAME") action Start()
         else:
+            textbutton _("SAVE") action ShowMenu("save")
 
-            textbutton _("History") action ShowMenu("history")
+        textbutton _("LOAD") action ShowMenu("load")
+        textbutton _("SETTINGS") action ShowMenu("preferences")
 
-            textbutton _("Save") action ShowMenu("save")
-
-        textbutton _("Load") action ShowMenu("load")
-
-        textbutton _("Preferences") action ShowMenu("preferences")
-
-        if _in_replay:
-
-            textbutton _("End Replay") action EndReplay(confirm=True)
-
-        elif not main_menu:
-
-            textbutton _("Main Menu") action MainMenu()
-
-        textbutton _("About") action ShowMenu("about")
+        if not main_menu:
+            textbutton _("LOG") action ShowMenu("history")
 
         if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
+            textbutton _("HELP") action ShowMenu("help")
 
-            ## Help isn't necessary or relevant to mobile devices.
-            textbutton _("Help") action ShowMenu("help")
-
-        if renpy.variant("pc"):
-
-            ## The quit button is banned on iOS and unnecessary on Android and
-            ## Web.
-            textbutton _("Quit") action Quit(confirm=not main_menu)
+        textbutton _("ABOUT") action ShowMenu("about")
 
 
 style navigation_button is gui_button
 style navigation_button_text is gui_button_text
 
 style navigation_button:
-    size_group "navigation"
-    properties gui.button_properties("navigation_button")
+    padding (0, 0)
+    background None
 
 style navigation_button_text:
-    properties gui.text_properties("navigation_button")
+    font LS_F_HEAD
+    size 46
+    kerning 1
+    color "#fff4e680"
+    hover_color LS_PAPER
+    selected_color LS_HOT
+    outlines ls_fringe(2)
+    selected_outlines LS_GLOW
 
 
 ## Main Menu screen ############################################################
 ##
-## Used to display the main menu when Ren'Py starts.
+## The title over a blurred rooftop at dusk, the menu in one row underneath.
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#main-menu
 
@@ -357,146 +381,149 @@ screen main_menu():
     ## This ensures that any other menu screen is replaced.
     tag menu
 
+    $ newest = renpy.newest_slot(r"\d+-\d+|auto-\d+|quick-\d+")
+
     add gui.main_menu_background
+    add Transform("rosa neutral", matrixcolor=BrightnessMatrix(-1.0), alpha=0.85, blur=2) xpos 1440 ypos 420 zoom 0.8
+    add Transform("theo neutral", matrixcolor=BrightnessMatrix(-1.0), alpha=0.6, blur=2) xpos 1620 ypos 470 zoom 0.74
+    add ls_leak('warm', -240, -240, 1000, 800)
+    add ls_leak('pink', 1300, 100, 700, 700)
+    add ls_leak('teal', 560, 760, 1000, 560)
+    use ls_dust([(300, 640, 0.4), (1210, 420, 0.25), (860, 930, 0.32), (1600, 300, 0.2), (520, 160, 0.28)])
 
-    ## This empty frame darkens the main menu.
-    frame:
-        style "main_menu_frame"
+    text "LIFE SIM" style "main_menu_title" xalign 0.5 ypos 150
+    text "[[ one year in {color=#ff5aa5}harbor city{/color} ]" style "main_menu_tagline" xalign 0.5 ypos 486
 
-    ## The use statement includes another screen inside this one. The actual
-    ## contents of the main menu are in the navigation screen.
-    use navigation
+    hbox:
+        style_prefix "mm"
+        xalign 0.5
+        ypos 650
+        spacing 72
 
-    if gui.show_name:
+        textbutton _("NEW GAME") action Start()
+        if newest:
+            textbutton _("CONTINUE") action FileLoad(newest, slot=True)
+        textbutton _("LOAD") action ShowMenu("load")
+        textbutton _("SETTINGS") action ShowMenu("preferences")
+        if renpy.variant("pc"):
+            textbutton _("QUIT") action Quit(confirm=False)
 
-        vbox:
-            style "main_menu_vbox"
+    text "← → CHOOSE  ·  ENTER CONFIRM" style "ls_mono" size 20 color LS_HOT xalign 0.5 ypos 820 outlines LS_GLOW
 
-            frame:
-                background Solid("#ff4f6d")
-                padding (36, 6, 44, 10)
-                xalign 1.0
-                text "[config.name!t]":
-                    style "main_menu_title"
-                    size 120
-                    bold True
-                    italic True
-                    color "#14111f"
+    text "SUNDAY · APRIL 1 · 7:42 PM" style "ls_mono" size 15 color "#fff4e6a0" xpos 70 ypos 56
+    text "v[config.version]" style "ls_mono" size 15 color "#fff4e6a0" xanchor 1.0 xpos 1850 ypos 56
+    text "MATURE THEMES · NOTHING EXPLICIT" style "ls_mono" size 15 color "#fff4e6a0" xpos 70 ypos 1024 yanchor 1.0
+    hbox:
+        xanchor 1.0
+        xpos 1856
+        ypos 1024
+        yanchor 1.0
+        spacing 14
+        use ls_link("Help", ShowMenu("help"), 15)
+        use ls_link("About", ShowMenu("about"), 15)
 
-            text _("One year. One city. Eight people. Choose carefully."):
-                style "main_menu_version"
-                size 30
-                color "#f5efe6"
-
-            text "v[config.version]":
-                style "main_menu_version"
-
-
-style main_menu_frame is empty
-style main_menu_vbox is vbox
-style main_menu_text is gui_text
-style main_menu_title is main_menu_text
-style main_menu_version is main_menu_text
-
-style main_menu_frame:
-    xsize 420
-    yfill True
-
-    background "gui/overlay/main_menu.png"
-
-style main_menu_vbox:
-    spacing 12
-    xalign 1.0
-    xoffset -30
-    xmaximum 1200
-    yalign 1.0
-    yoffset -30
-
-style main_menu_text:
-    properties gui.text_properties("main_menu", accent=True)
 
 style main_menu_title:
-    properties gui.text_properties("title")
+    font LS_F_HEAD
+    size 250
+    kerning 6
+    color LS_PAPER
+    outlines [(0, "#ff3c78a6", -6, 0), (0, "#3ce6ff8c", 6, 0)]
 
-style main_menu_version:
-    properties gui.text_properties("version")
+style main_menu_tagline:
+    font LS_F_MONO
+    size 34
+    kerning 2
+    color LS_PAPER
+
+style mm_button:
+    padding (0, 0)
+    background None
+    yalign 1.0
+
+style mm_button_text:
+    font LS_F_HEAD
+    size 68
+    kerning 2
+    color "#fff4e6c8"
+    hover_color LS_HOT
+    outlines [(0, "#ff3c7880", -3, 0), (0, "#3ce6ff70", 3, 0)]
+    hover_outlines [(10, "#ff5aa520", 0, 0), (4, "#ff5aa540", 0, 0)]
 
 
 ## Game Menu screen ############################################################
 ##
-## This lays out the basic common structure of a game menu screen. It's called
-## with the screen title, and displays the background, title, and navigation.
+## Save, load, settings, log, help and about share this: tabs across the top,
+## the page in the middle, ways out along the bottom.
 ##
-## The scroll parameter can be None, or one of "viewport" or "vpgrid".
-## This screen is intended to be used with one or more children, which are
-## transcluded (placed) inside it.
+## https://www.renpy.org/doc/html/screen_special.html#game-menu
 
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     style_prefix "game_menu"
 
-    if main_menu:
-        add gui.main_menu_background
-    else:
-        add gui.game_menu_background
+    add gui.game_menu_background
+    add ls_leak('warm', -240, -240, 1000, 700)
+    add ls_leak('pink', 1300, 700, 800, 600)
 
     frame:
-        style "game_menu_outer_frame"
+        style "game_menu_content_frame"
 
-        hbox:
+        if scroll == "viewport":
 
-            ## Reserve space for the navigation section.
-            frame:
-                style "game_menu_navigation_frame"
+            viewport:
+                yinitial yinitial
+                scrollbars "vertical"
+                mousewheel True
+                draggable True
+                pagekeys True
 
-            frame:
-                style "game_menu_content_frame"
+                side_yfill True
 
-                if scroll == "viewport":
-
-                    viewport:
-                        yinitial yinitial
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
-                        vbox:
-                            spacing spacing
-
-                            transclude
-
-                elif scroll == "vpgrid":
-
-                    vpgrid:
-                        cols 1
-                        yinitial yinitial
-
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
-                        spacing spacing
-
-                        transclude
-
-                else:
+                vbox:
+                    spacing spacing
 
                     transclude
 
+        elif scroll == "vpgrid":
+
+            vpgrid:
+                cols 1
+                yinitial yinitial
+
+                scrollbars "vertical"
+                mousewheel True
+                draggable True
+                pagekeys True
+
+                side_yfill True
+
+                spacing spacing
+
+                transclude
+
+        else:
+
+            transclude
+
     use navigation
 
-    textbutton _("Return"):
-        style "return_button"
-
-        action Return()
-
-    label title
+    hbox:
+        xpos 64
+        ypos 1024
+        yanchor 1.0
+        use ls_link("◂ Return · Esc", Return(), 15)
+    hbox:
+        xanchor 1.0
+        xpos 1856
+        ypos 1024
+        yanchor 1.0
+        spacing 6
+        if not main_menu:
+            use ls_link("Title screen", MainMenu(), 15)
+            text "·" style "ls_mono" size 15 yalign 0.5
+        if renpy.variant("pc"):
+            use ls_link("Quit", Quit(confirm=not main_menu), 15)
 
     if main_menu:
         key "game_menu" action ShowMenu("main_menu")
@@ -515,23 +542,14 @@ style game_menu_label_text is gui_label_text
 style return_button is navigation_button
 style return_button_text is navigation_button_text
 
-style game_menu_outer_frame:
-    bottom_padding 45
-    top_padding 180
-
-    background "gui/overlay/game_menu.png"
-
-style game_menu_navigation_frame:
-    xsize 420
-    yfill True
-
 style game_menu_content_frame:
-    left_margin 60
-    right_margin 30
-    top_margin 15
+    xpos 200
+    ypos 170
+    xsize 1520
+    ysize 800
 
 style game_menu_viewport:
-    xsize 1380
+    xsize 1500
 
 style game_menu_vscrollbar:
     unscrollable gui.unscrollable
@@ -539,67 +557,64 @@ style game_menu_vscrollbar:
 style game_menu_side:
     spacing 15
 
-style game_menu_label:
-    xpos 75
-    ysize 180
-
-style game_menu_label_text:
-    size 75
-    color gui.accent_color
-    yalign 0.5
-
-style return_button:
-    xpos gui.navigation_xpos
-    yalign 1.0
-    yoffset -45
-
 
 ## About screen ################################################################
-##
-## This screen gives credit and copyright information about the game and Ren'Py.
-##
-## There's nothing special about this screen, and hence it also serves as an
-## example of how to make a custom screen.
 
 screen about():
 
     tag menu
 
-    ## This use statement includes the game_menu screen inside this one. The
-    ## vbox child is then included inside the viewport inside the game_menu
-    ## screen.
     use game_menu(_("About"), scroll="viewport"):
 
         style_prefix "about"
 
         vbox:
-
-            label "[config.name!t]"
-            text _("Version [config.version!t]\n")
-
-            ## gui.about is usually set in options.rpy.
+            xsize 1100
+            spacing 14
+            text "ABOUT" style "ls_mono" size 16 color LS_HOT
+            text "[config.name!t]" style "ls_head" size 90 outlines ls_fringe(3)
+            text _("VERSION [config.version!t]") style "ls_mono" size 16
+            null height 10
             if gui.about:
-                text "[gui.about!t]\n"
-
-            text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
+                text "[gui.about!t]"
+            text _("Fonts: Oswald, Space Mono and Inter, under the SIL Open Font License.")
+            text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]") size 18 color LS_DIM
 
 
 style about_label is gui_label
 style about_label_text is gui_label_text
 style about_text is gui_text
 
-style about_label_text:
-    size gui.label_text_size
+style about_text:
+    font LS_F_BODY
+    size 24
+    color LS_PAPER
 
 
 ## Load and Save screens #######################################################
 ##
-## These screens are responsible for letting the player save the game and load
-## it again. Since they share nearly everything in common, both are implemented
-## in terms of a third screen, file_slots.
+## Six slots a page, each a still of where you were, the place, the day, and a note.
 ##
-## https://www.renpy.org/doc/html/screen_special.html#save https://
-## www.renpy.org/doc/html/screen_special.html#load
+## https://www.renpy.org/doc/html/screen_special.html#save
+
+init python:
+    def ls_save_json(d):
+        """What a save slot shows: the place, the day and slot, and a short note."""
+        try:
+            g = store.gs
+            if not g:
+                return
+            loc = store.ls_view_loc or getattr(store, 'ls_loc', None)
+            d['ls_place'] = E.LOCS[loc]['name'] if loc in E.LOCS else 'Harbor City'
+            d['ls_when'] = 'Day %d · %s' % (g['day'] + 1, E.SLOT_NAME[E.SLOTS[min(g['slot'], 3)]])
+            r = g['romance']
+            note = ('♥ dating %s · ' % E.PEOPLE[r['partner']]['short']) if r['partner'] else ''
+            d['ls_note'] = note + E.money(g['cash'])
+        except Exception:
+            pass
+
+    config.save_json_callbacks.append(ls_save_json)
+
 
 screen save():
 
@@ -617,93 +632,88 @@ screen load():
 
 screen file_slots(title):
 
-    default page_name_value = FilePageNameInputValue(pattern=_("Page {}"), auto=_("Automatic saves"), quick=_("Quick saves"))
-
     use game_menu(title):
 
         fixed:
 
-            ## This ensures the input will get the enter event before any of the
-            ## buttons do.
-            order_reverse True
-
-            ## The page name, which can be edited by clicking on a button.
-            button:
-                style "page_label"
-
-                key_events True
+            text ("PAGE %s · CLICK A SLOT TO %s" % (FileCurrentPage(), "SAVE OVER IT" if title == _("Save") else "LOAD IT")):
+                style "ls_mono"
+                size 16
                 xalign 0.5
-                action page_name_value.Toggle()
-
-                input:
-                    style "page_label_text"
-                    value page_name_value
+                ypos 0
 
             ## The grid of file slots.
-            grid gui.file_slot_cols gui.file_slot_rows:
+            grid 3 2:
                 style_prefix "slot"
 
                 xalign 0.5
-                yalign 0.5
+                ypos 56
+                xspacing 40
+                yspacing 26
 
-                spacing gui.slot_spacing
-
-                for i in range(gui.file_slot_cols * gui.file_slot_rows):
+                for i in range(6):
 
                     $ slot = i + 1
+                    $ used = FileLoadable(slot)
 
                     button:
                         action FileAction(slot)
+                        xysize (480, 340)
 
-                        has vbox
+                        if used:
+                            add FileScreenshot(slot) xysize (480, 270)
+                            add Frame("gui/d/outline.png", 4, 4) xysize (480, 270) alpha 0.25
+                        else:
+                            add Frame("gui/d/dashed.png", 4, 4) xysize (480, 270)
+                            text "EMPTY SLOT" style "ls_mono" size 16 xalign 0.5 ypos 125
 
-                        add FileScreenshot(slot) xalign 0.5
+                        frame:
+                            xpos 12
+                            ypos 12
+                            padding (8, 2)
+                            background Solid("#0e0816b0")
+                            text ("%02d" % slot) style "ls_mono" size 14 color LS_PAPER kerning 0
 
-                        text FileTime(slot, format=_("{#file_time}%A, %B %d %Y, %H:%M"), empty=_("empty slot")):
-                            style "slot_time_text"
-
-                        text FileSaveName(slot):
-                            style "slot_name_text"
+                        if used:
+                            text ls_q(FileJson(slot, 'ls_place', missing=FileSaveName(slot)) or "Saved").upper():
+                                style "ls_head"
+                                size 30
+                                ypos 280
+                                substitute False
+                            text ls_q(FileJson(slot, 'ls_when', missing='') or '').upper():
+                                style "ls_mono"
+                                size 13
+                                xalign 1.0
+                                ypos 292
+                                substitute False
+                            text (ls_q(FileJson(slot, 'ls_note', missing='') or '') + "  ·  " + FileTime(slot, format=_("{#file_time}%b %d, %H:%M"))).upper():
+                                style "ls_mono"
+                                size 13
+                                ypos 324
+                                substitute False
 
                         key "save_delete" action FileDelete(slot)
 
             ## Buttons to access other pages.
-            vbox:
-                style_prefix "page"
-
+            hbox:
                 xalign 0.5
-                yalign 1.0
+                ypos 790
+                spacing 22
 
-                hbox:
-                    xalign 0.5
+                use ls_link("<", FilePagePrevious(), 16)
+                key "save_page_prev" action FilePagePrevious()
 
-                    spacing gui.page_spacing
+                if config.has_autosave:
+                    use ls_link("auto", FilePage("auto"), 16, sel=FileCurrentPage() == _("Automatic saves"))
 
-                    textbutton _("<") action FilePagePrevious()
-                    key "save_page_prev" action FilePagePrevious()
+                if config.has_quicksave:
+                    use ls_link("quick", FilePage("quick"), 16, sel=FileCurrentPage() == _("Quick saves"))
 
-                    if config.has_autosave:
-                        textbutton _("{#auto_page}A") action FilePage("auto")
+                for page in range(1, 10):
+                    use ls_link(str(page), FilePage(page), 16, sel=FileCurrentPage() == str(page))
 
-                    if config.has_quicksave:
-                        textbutton _("{#quick_page}Q") action FilePage("quick")
-
-                    ## range(1, 10) gives the numbers from 1 to 9.
-                    for page in range(1, 10):
-                        textbutton "[page]" action FilePage(page)
-
-                    textbutton _(">") action FilePageNext()
-                    key "save_page_next" action FilePageNext()
-
-                if config.has_sync:
-                    if CurrentScreenName() == "save":
-                        textbutton _("Upload Sync"):
-                            action UploadSync()
-                            xalign 0.5
-                    else:
-                        textbutton _("Download Sync"):
-                            action DownloadSync()
-                            xalign 0.5
+                use ls_link(">", FilePageNext(), 16)
+                key "save_page_next" action FilePageNext()
 
 
 style page_label is gui_label
@@ -716,33 +726,13 @@ style slot_button_text is gui_button_text
 style slot_time_text is slot_button_text
 style slot_name_text is slot_button_text
 
-style page_label:
-    xpadding 75
-    ypadding 5
-    xalign 0.5
-
-style page_label_text:
-    textalign 0.5
-    layout "subtitle"
-    hover_color gui.hover_color
-
-style page_button:
-    properties gui.button_properties("page_button")
-
-style page_button_text:
-    properties gui.text_properties("page_button")
-
 style slot_button:
-    properties gui.button_properties("slot_button")
-
-style slot_button_text:
-    properties gui.text_properties("slot_button")
+    padding (0, 0)
+    background None
+    hover_foreground Fixed(Transform(Frame("gui/d/outline_pink.png", 4, 4), xysize=(480, 270)))
 
 
 ## Preferences screen ##########################################################
-##
-## The preferences screen allows the player to configure the game to better suit
-## themselves.
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#preferences
 
@@ -752,79 +742,57 @@ screen preferences():
 
     use game_menu(_("Preferences"), scroll="viewport"):
 
-        vbox:
+        hbox:
+            spacing 40
 
-            hbox:
-                box_wrap True
-
-                if renpy.variant("pc") or renpy.variant("web"):
-
-                    vbox:
-                        style_prefix "radio"
-                        label _("Display")
-                        textbutton _("Window") action Preference("display", "window")
-                        textbutton _("Fullscreen") action Preference("display", "fullscreen")
-
+            frame:
+                background ls_glass()
+                xsize 700
+                padding (40, 34)
                 vbox:
-                    style_prefix "check"
-                    label _("Skip")
-                    textbutton _("Unseen Text") action Preference("skip", "toggle")
-                    textbutton _("After Choices") action Preference("after choices", "toggle")
-                    textbutton _("Transitions") action InvertSelected(Preference("transitions", "toggle"))
+                    spacing 6
+                    if renpy.variant("pc") or renpy.variant("web"):
+                        label _("DISPLAY") style "radio_label"
+                        textbutton _("Window") action Preference("display", "window") style "radio_button"
+                        textbutton _("Fullscreen") action Preference("display", "fullscreen") style "radio_button"
+                        null height 18
 
-                ## Additional vboxes of type "radio_pref" or "check_pref" can be
-                ## added here, to add additional creator-defined preferences.
+                    label _("SKIP") style "radio_label"
+                    textbutton _("Unseen text") action Preference("skip", "toggle") style "check_button"
+                    textbutton _("After choices") action Preference("after choices", "toggle") style "check_button"
+                    textbutton _("Transitions") action InvertSelected(Preference("transitions", "toggle")) style "check_button"
 
-            null height (4 * gui.pref_spacing)
-
-            hbox:
-                style_prefix "slider"
-                box_wrap True
-
+            frame:
+                background ls_glass()
+                xsize 740
+                padding (40, 34)
                 vbox:
+                    style_prefix "slider"
+                    spacing 6
 
-                    label _("Text Speed")
-
+                    label _("TEXT SPEED")
                     bar value Preference("text speed")
 
-                    label _("Auto-Forward Time")
-
+                    label _("AUTO-FORWARD TIME")
                     bar value Preference("auto-forward time")
 
-                vbox:
-
                     if config.has_music:
-                        label _("Music Volume")
-
-                        hbox:
-                            bar value Preference("music volume")
+                        label _("MUSIC VOLUME")
+                        bar value Preference("music volume")
 
                     if config.has_sound:
-
-                        label _("Sound Volume")
-
+                        label _("SOUND VOLUME")
                         hbox:
+                            spacing 20
                             bar value Preference("sound volume")
-
                             if config.sample_sound:
-                                textbutton _("Test") action Play("sound", config.sample_sound)
-
-
-                    if config.has_voice:
-                        label _("Voice Volume")
-
-                        hbox:
-                            bar value Preference("voice volume")
-
-                            if config.sample_voice:
-                                textbutton _("Test") action Play("voice", config.sample_voice)
+                                textbutton _("TEST") action Play("sound", config.sample_sound)
 
                     if config.has_music or config.has_sound or config.has_voice:
-                        null height gui.pref_spacing
-
-                        textbutton _("Mute All"):
+                        null height 14
+                        textbutton _("Mute all"):
                             action Preference("all mute", "toggle")
-                            style "mute_all_button"
+                            style "check_button"
 
 
 style pref_label is gui_label
@@ -854,45 +822,58 @@ style mute_all_button is check_button
 style mute_all_button_text is check_button_text
 
 style pref_label:
-    top_margin gui.pref_spacing
-    bottom_margin 3
+    top_margin 10
+    bottom_margin 6
 
 style pref_label_text:
-    yalign 1.0
+    font LS_F_MONO
+    size 15
+    kerning 3
+    color LS_HOT
 
 style pref_vbox:
     xsize 338
 
-style radio_vbox:
-    spacing gui.pref_button_spacing
-
 style radio_button:
-    properties gui.button_properties("radio_button")
-    foreground "gui/button/radio_[prefix_]foreground.png"
+    padding (0, 8)
+    background None
+    foreground Transform(Text("○", font="DejaVuSans.ttf", size=22, color=LS_DIM), yalign=0.5)
+    selected_foreground Transform(Text("●", font="DejaVuSans.ttf", size=22, color=LS_HOT), yalign=0.5)
+    left_padding 40
 
 style radio_button_text:
-    properties gui.text_properties("radio_button")
+    font LS_F_BODY
+    size 27
+    color LS_DIM
+    hover_color LS_PAPER
+    selected_color LS_PAPER
 
-style check_vbox:
-    spacing gui.pref_button_spacing
+style check_button is radio_button:
+    foreground Transform(Text("□", font="DejaVuSans.ttf", size=24, color=LS_DIM), yalign=0.5)
+    selected_foreground Transform(Text("■", font="DejaVuSans.ttf", size=24, color=LS_HOT), yalign=0.5)
 
-style check_button:
-    properties gui.button_properties("check_button")
-    foreground "gui/button/check_[prefix_]foreground.png"
-
-style check_button_text:
-    properties gui.text_properties("check_button")
+style check_button_text is radio_button_text
 
 style slider_slider:
-    xsize 525
+    xsize 600
+
+style slider_label:
+    top_margin 18
+    bottom_margin 8
+
+style slider_bar:
+    xsize 600
 
 style slider_button:
-    properties gui.button_properties("slider_button")
+    padding (0, 0)
+    background None
     yalign 0.5
-    left_margin 15
 
 style slider_button_text:
-    properties gui.text_properties("slider_button")
+    font LS_F_MONO
+    size 15
+    color LS_DIM
+    hover_color LS_HOT
 
 style slider_vbox:
     xsize 675
@@ -900,11 +881,9 @@ style slider_vbox:
 
 ## History screen ##############################################################
 ##
-## This is a screen that displays the dialogue history to the player. While
-## there isn't anything special about this screen, it does have to access the
-## dialogue history stored in _history_list.
+## The log: everything said, newest at the bottom.
 ##
-## https://www.renpy.org/doc/html/history.html
+## https://www.renpy.org/doc/html/screen_special.html#history
 
 screen history():
 
@@ -913,7 +892,7 @@ screen history():
     ## Avoid predicting this screen, as it can be very large.
     predict False
 
-    use game_menu(_("History"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
+    use game_menu(_("History"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=0):
 
         style_prefix "history"
 
@@ -931,17 +910,12 @@ screen history():
                         style "history_name"
                         substitute False
 
-                        ## Take the color of the who text from the Character, if
-                        ## set.
-                        if "color" in h.who_args:
-                            text_color h.who_args["color"]
-
                 $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
                 text what:
                     substitute False
 
         if not _history_list:
-            label _("The dialogue history is empty.")
+            text "NOTHING SAID YET" style "ls_mono" size 16 xalign 0.5
 
 
 ## This determines what tags are allowed to be displayed on the history screen.
@@ -960,26 +934,27 @@ style history_label_text is gui_label_text
 
 style history_window:
     xfill True
-    ysize gui.history_height
+    padding (0, 16)
+    foreground Transform(Solid(LS_LINE), ysize=1, yalign=1.0)
 
 style history_name:
-    xpos gui.history_name_xpos
-    xanchor gui.history_name_xalign
-    ypos gui.history_name_ypos
-    xsize gui.history_name_width
+    xpos 60
+    xsize 300
 
 style history_name_text:
-    min_width gui.history_name_width
-    textalign gui.history_name_xalign
+    font LS_F_HEAD
+    size 30
+    color LS_PAPER
+    outlines ls_fringe(2)
+    min_width 300
 
 style history_text:
-    xpos gui.history_text_xpos
-    ypos gui.history_text_ypos
-    xanchor gui.history_text_xalign
-    xsize gui.history_text_width
-    min_width gui.history_text_width
-    textalign gui.history_text_xalign
-    layout ("subtitle" if gui.history_text_xalign else "tex")
+    xpos 380
+    xsize 1040
+    font LS_F_BODY
+    size 25
+    color "#fff4e6d8"
+    line_spacing 4
 
 style history_label:
     xfill True
@@ -1009,11 +984,13 @@ screen help():
 
             hbox:
 
-                textbutton _("Keyboard") action SetScreenVariable("device", "keyboard")
-                textbutton _("Mouse") action SetScreenVariable("device", "mouse")
+                xalign 0.5
+                spacing 30
+                textbutton _("KEYBOARD") action SetScreenVariable("device", "keyboard")
+                textbutton _("MOUSE") action SetScreenVariable("device", "mouse")
 
                 if GamepadExists():
-                    textbutton _("Gamepad") action SetScreenVariable("device", "gamepad")
+                    textbutton _("GAMEPAD") action SetScreenVariable("device", "gamepad")
 
             if device == "keyboard":
                 use keyboard_help
@@ -1133,20 +1110,35 @@ style help_label_text is gui_label_text
 style help_text is gui_text
 
 style help_button:
-    properties gui.button_properties("help_button")
+    padding (0, 6)
+    background None
     xmargin 12
 
 style help_button_text:
-    properties gui.text_properties("help_button")
+    font LS_F_MONO
+    size 16
+    kerning 3
+    color LS_DIM
+    hover_color LS_PAPER
+    selected_color LS_HOT
 
 style help_label:
-    xsize 375
-    right_padding 30
+    xsize 420
+    right_padding 40
 
 style help_label_text:
-    size gui.text_size
+    font LS_F_MONO
+    size 16
+    kerning 2
+    color LS_HOT
     xalign 1.0
     textalign 1.0
+    yalign 0.5
+
+style help_text:
+    font LS_F_BODY
+    size 25
+    color LS_PAPER
 
 
 
@@ -1157,8 +1149,7 @@ style help_label_text:
 
 ## Confirm screen ##############################################################
 ##
-## The confirm screen is called when Ren'Py wants to ask the player a yes or no
-## question.
+## Asks a yes-or-no question.
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#confirm
 
@@ -1171,25 +1162,27 @@ screen confirm(message, yes_action, no_action):
 
     style_prefix "confirm"
 
-    add "gui/overlay/confirm.png"
+    add Solid("#0e0816b8")
 
     frame:
+        at ls_pop
 
         vbox:
             xalign .5
             yalign .5
-            spacing 45
+            spacing 40
 
+            text "ARE YOU SURE?" style "ls_mono" size 16 color LS_HOT xalign 0.5
             label _(message):
                 style "confirm_prompt"
                 xalign 0.5
 
             hbox:
                 xalign 0.5
-                spacing 150
+                spacing 40
 
-                textbutton _("Yes") action yes_action
-                textbutton _("No") action no_action
+                use ls_obutton(_("Yes"), yes_action, primary=True, size=30)
+                use ls_obutton(_("No"), no_action, size=30)
 
     ## Right-click and escape answer "no".
     key "game_menu" action no_action
@@ -1202,28 +1195,21 @@ style confirm_button is gui_medium_button
 style confirm_button_text is gui_medium_button_text
 
 style confirm_frame:
-    background Frame([ "gui/confirm_frame.png", "gui/frame.png"], gui.confirm_frame_borders, tile=gui.frame_tile)
-    padding gui.confirm_frame_borders.padding
+    background Frame("gui/d/glass_dark.png", 8, 8)
+    padding (70, 50)
     xalign .5
     yalign .5
+    xmaximum 1100
 
 style confirm_prompt_text:
+    font LS_F_BODY
+    size 30
+    color LS_PAPER
     textalign 0.5
     layout "subtitle"
 
-style confirm_button:
-    properties gui.button_properties("confirm_button")
-
-style confirm_button_text:
-    properties gui.text_properties("confirm_button")
-
 
 ## Skip indicator screen #######################################################
-##
-## The skip_indicator screen is displayed to indicate that skipping is in
-## progress.
-##
-## https://www.renpy.org/doc/html/screen_special.html#skip-indicator
 
 screen skip_indicator():
 
@@ -1235,7 +1221,7 @@ screen skip_indicator():
         hbox:
             spacing 9
 
-            text _("Skipping")
+            text _("SKIPPING")
 
             text "▸" at delayed_blink(0.0, 1.0) style "skip_triangle"
             text "▸" at delayed_blink(0.2, 1.0) style "skip_triangle"
@@ -1261,12 +1247,16 @@ style skip_text is gui_text
 style skip_triangle is skip_text
 
 style skip_frame:
-    ypos gui.skip_ypos
-    background Frame("gui/skip.png", gui.skip_frame_borders, tile=gui.frame_tile)
-    padding gui.skip_frame_borders.padding
+    xpos 64
+    ypos 56
+    background Frame("gui/d/glass_dark.png", 8, 8)
+    padding (20, 10)
 
 style skip_text:
-    size gui.notify_text_size
+    font LS_F_MONO
+    size 15
+    kerning 3
+    color LS_HOT
 
 style skip_triangle:
     ## We have to use a font that has the BLACK RIGHT-POINTING SMALL TRIANGLE
@@ -1276,10 +1266,7 @@ style skip_triangle:
 
 ## Notify screen ###############################################################
 ##
-## The notify screen is used to show the player a message. (For example, when
-## the game is quicksaved or a screenshot has been taken.)
-##
-## https://www.renpy.org/doc/html/screen_special.html#notify-screen
+## Short messages ("Saved", errors from the game) in the top left.
 
 screen notify(message):
 
@@ -1304,14 +1291,16 @@ style notify_frame is empty
 style notify_text is gui_text
 
 style notify_frame:
-    ypos gui.notify_ypos
-
-    background Frame("gui/notify.png", gui.notify_frame_borders, tile=gui.frame_tile)
-    padding gui.notify_frame_borders.padding
+    xalign 0.5
+    ypos 190
+    background Frame("gui/d/glass_dark.png", 8, 8)
+    foreground Transform(Solid(LS_HOT), xsize=4)
+    padding (28, 14)
 
 style notify_text:
-    properties gui.text_properties("notify")
-
+    font LS_F_BODY
+    size 24
+    color LS_PAPER
 
 ## NVL screen ##################################################################
 ##
@@ -1540,7 +1529,7 @@ screen quick_menu():
 
     zorder 100
 
-    if quick_menu and not renpy.get_screen("city_map") and not renpy.get_screen("location"):
+    if quick_menu and not any(renpy.get_screen(s) for s in ("city_map", "location", "rank_card", "date_card", "day_card", "result_card", "review_screen", "how_to_play")):
 
         hbox:
             style "quick_menu"

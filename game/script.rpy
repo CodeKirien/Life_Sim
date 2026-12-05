@@ -59,6 +59,7 @@ label start:
         "Nonbinary":
             $ ls_gender = 'nonbinary'
     $ gs = E.new_game(player_name, ls_gender)
+    $ ls_day_cash = gs['cash']
     $ renpy.block_rollback()
     $ ls_stage('home', 'night')
     call story_opening
@@ -137,6 +138,7 @@ label ls_do(key, companion=None):
     if ls_res['dayEnd']:
         scene black with dissolve
         call screen day_card(ls_res['dayEnd'])
+        $ ls_day_cash = gs['cash']
     return
 
 

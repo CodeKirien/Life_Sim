@@ -188,6 +188,16 @@ It shows money earned and spent by category, final stat ranks, everyone's rank (
 
 A LOVE section shows who you ended the year with, the days together, the dates and the closeness, plus any exes and who ended it. A one-line verdict sums up the year based on where most of the time went.
 
+### The look ("Late Train")
+
+Chosen from four title-screen mockups, then mocked up screen by screen before building. Everything uses the full width; nothing is split into a left menu and a right panel.
+
+- **Type:** Oswald Bold for headings, with a slight pink/cyan color fringe; Space Mono, in spaced capitals, for captions and hints; Inter for anything you read. Symbols the fonts lack (♥ ★ ☀) fall back to DejaVu Sans, and real emoji (💗 🎂) use Ren'Py's emoji font.
+- **Color:** cream text, pink for whatever is selected or romantic, teal for stat gains, warm gold for money.
+- **Surfaces:** dark glass panels with a hairline edge, light leaks, scanlines, a vignette and a thin inset frame drawn over every screen (`ls_fx` in `theme.rpy`).
+- **Map:** the map art is drawn at 1.17x so every pin clears the side card, and a blurred copy fills in behind the card. Pins near the card put their label on the left.
+- **Name tags** are cream for everyone, with the person's role beside the name, so `characters.rpy` no longer sets colors. Rerunning `tools/to_renpy.js` would put them back.
+
 ## Not in this version
 
 - **Health and energy:** cut on purpose, as the doc says.

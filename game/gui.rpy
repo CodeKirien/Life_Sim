@@ -25,21 +25,21 @@ define config.check_conflicting_properties = True
 ## The colors of text in the interface.
 
 ## An accent color used throughout the interface to label and highlight text.
-define gui.accent_color = '#ff4f6d'
+define gui.accent_color = '#ff5aa5'
 
 ## The color used for a text button when it is neither selected nor hovered.
-define gui.idle_color = "#cfc8e0"
+define gui.idle_color = "#a99fb8"
 
 ## The small color is used for small text, which needs to be brighter/darker to
 ## achieve the same effect.
-define gui.idle_small_color = '#aaaaaa'
+define gui.idle_small_color = '#a99fb8'
 
 ## The color that is used for buttons and bars that are hovered.
-define gui.hover_color = '#ff95a7'
+define gui.hover_color = '#ff5aa5'
 
 ## The color used for a text button when it is selected but not focused. A
 ## button is selected if it is the current screen or preference value.
-define gui.selected_color = '#ffffff'
+define gui.selected_color = '#fff4e6'
 
 ## The color used for a text button when it cannot be selected.
 define gui.insensitive_color = '#8888887f'
@@ -50,29 +50,29 @@ define gui.muted_color = '#661f2b'
 define gui.hover_muted_color = '#992f41'
 
 ## The colors used for dialogue and menu choice text.
-define gui.text_color = '#ffffff'
-define gui.interface_text_color = '#ffffff'
+define gui.text_color = '#fff4e6'
+define gui.interface_text_color = '#fff4e6'
 
 
 ## Fonts and Font Sizes ########################################################
 
 ## The font used for in-game text.
-define gui.text_font = "DejaVuSans.ttf"
+define gui.text_font = LS_F_BODY
 
 ## The font used for character names.
-define gui.name_text_font = "DejaVuSans.ttf"
+define gui.name_text_font = LS_F_HEAD
 
 ## The font used for out-of-game text.
-define gui.interface_text_font = "DejaVuSans.ttf"
+define gui.interface_text_font = LS_F_BODY
 
 ## The size of normal dialogue text.
-define gui.text_size = 33
+define gui.text_size = 30
 
 ## The size of character names.
 define gui.name_text_size = 45
 
 ## The size of text in the game's user interface.
-define gui.interface_text_size = 33
+define gui.interface_text_size = 28
 
 ## The size of labels in the game's user interface.
 define gui.label_text_size = 36
@@ -87,8 +87,8 @@ define gui.title_text_size = 75
 ## Main and Game Menus #########################################################
 
 ## The images used for the main and game menus.
-define gui.main_menu_background = Transform("city night", fit="cover", xysize=(1920, 1080))
-define gui.game_menu_background = "gui/game_menu.png"
+define gui.main_menu_background = Transform("bg rooftop evening", fit="cover", xysize=(1980, 1140), xpos=-30, ypos=-30, blur=4, matrixcolor=SaturationMatrix(1.3) * BrightnessMatrix(-0.06))
+define gui.game_menu_background = Transform("bg rooftop evening", fit="cover", xysize=(1920, 1080), blur=14, matrixcolor=TintMatrix("#8c7890") * SaturationMatrix(1.2))
 
 
 ## Dialogue ####################################################################
@@ -233,8 +233,8 @@ define gui.slot_button_text_selected_idle_color = gui.selected_color
 define gui.slot_button_text_selected_hover_color = gui.hover_color
 
 ## The width and height of thumbnails used by the save slots.
-define config.thumbnail_width = 384
-define config.thumbnail_height = 216
+define config.thumbnail_width = 480
+define config.thumbnail_height = 270
 
 ## The number of columns and rows in the grid of save slots.
 define gui.file_slot_cols = 3
@@ -341,7 +341,7 @@ define config.history_length = 250
 
 ## The height of a history screen entry, or None to make the height variable at
 ## the cost of performance.
-define gui.history_height = 210
+define gui.history_height = None
 
 ## Additional space to add between history screen entries.
 define gui.history_spacing = 0
@@ -478,3 +478,9 @@ init python:
 
         gui.nvl_button_width = 1860
         gui.nvl_button_xpos = 30
+
+
+## Inter has a real semibold: use it for {b} and bold True instead of a smeared regular.
+init python:
+    config.font_replacement_map["fonts/Inter-Regular.ttf", True, False] = ("fonts/Inter-SemiBold.ttf", False, False)
+    config.font_replacement_map["fonts/SpaceMono-Regular.ttf", True, False] = ("fonts/SpaceMono-Bold.ttf", False, False)
