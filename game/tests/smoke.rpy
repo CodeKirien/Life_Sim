@@ -124,3 +124,44 @@ testcase dating:
     advance until screen "date_card" timeout 60
     pause 0.6
     $ shot("24-date-card")
+
+# The phone skin's extras: a text notification, a chat with typing dots, and the call before a breakup.
+testcase phone:
+    run Start("debug_dating")
+    pause until screen "city_map" timeout 20
+    $ E.add_text(gs, 'rosa', "Are you up? I can't stop thinking about that song from last night.")
+    $ E.add_text(gs, 'rosa', "Okay that sounded dramatic. Coffee tomorrow?")
+    $ ls_notify_texts()
+    pause 0.6
+    $ shot("40-notify")
+    run [SetVariable('ls_phone_tab', 'texts'), Show('phone')]
+    pause 0.8
+    $ shot("41-texts")
+    run Function(ls_open_thread, 'rosa')
+    pause 0.5
+    $ shot("42-typing")
+    pause 4.0
+    $ shot("43-thread")
+    run Function(ls_phone_go, 'bank')
+    pause 0.5
+    $ shot("44-bank")
+    run Function(ls_phone_go, 'stats')
+    pause 0.5
+    $ shot("45-stats")
+    run Function(ls_phone_go, 'people')
+    pause 0.5
+    $ shot("46-people")
+    run Function(ls_phone_go, 'love')
+    pause 0.5
+    $ shot("47-love")
+    run Function(ls_close_phone)
+    pause 0.3
+    run SetVariable('ls_test_act', ('phone_call', 'rosa', 'breakup'))
+    pause until screen "phone_call_screen" timeout 20
+    pause 0.8
+    $ shot("48-calling")
+    pause until screen "phone_incall_screen" timeout 10
+    pause 0.6
+    $ shot("49-incall")
+    advance until screen "city_map" timeout 60
+    assert eval (not gs['romance']['partner'])

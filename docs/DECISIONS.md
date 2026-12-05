@@ -114,6 +114,15 @@ In simulated years, a balanced player gets 1–2 people near the top. A player w
 | Elena Voss, ER night nurse | Courage | dark humor and nerve, never pity; sitting with her in the hard moments | Starlite Diner Thu–Sat late, Hollins Park Sun afternoons, river path Thu mornings |
 | Jordan Hale, street photographer (they/them) | Creativity | curiosity, noticing small things, honesty about their work | Old Harbor Wed/Sat/Sun afternoons, Night Market Fri evenings, river path Tue mornings |
 
+## The phone
+
+- The phone uses the Midnight skin from "Ren'Py Phone Skins" (game/phone_skins/, by Julius Schmidt): its device, status bar, header, cards, bubbles, badges, icons, colors and Liberation Sans. Our apps are laid out in its 460x920 screen; the eight apps are a tab bar along the bottom.
+- The calendar is a grid of day cells with colored dots (tap a day for the details); the week planner is one card per day.
+- Opening a chat with unread texts plays them in one at a time after the typing dots (space, enter or a click on the dots skips).
+- New texts show the skin's notification banner when you're back on the map or at a place.
+- Telling someone how you feel, or breaking up, from the phone starts with a call (the skin's call screen). Hang up before they answer and nothing happens; once they pick up, the scene plays in person.
+- The skin's license allows shipping it inside the game but not sharing the files on their own. Matthew chose to keep it in the public repo anyway (December 2026). Credit is optional; it's in the About screen and the README.
+
 ## Romance
 
 ### Who's into whom

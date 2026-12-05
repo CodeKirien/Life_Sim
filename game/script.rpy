@@ -79,6 +79,7 @@ label ls_loop:
         $ ls_view_loc = 'home'
     $ ls_tod = E.tod(E.SLOTS[gs['slot']])
     $ renpy.hide_screen('scene_banner')
+    $ ls_notify_texts()
     if ls_view_loc:
         $ ls_stage(ls_view_loc, ls_tod)
         call screen location(ls_view_loc)
@@ -93,8 +94,8 @@ label ls_loop:
         $ ls_view_loc = ls_act[1]
     elif ls_act[0] == 'do':
         call ls_do(ls_act[1], ls_act[2])
-    elif ls_act[0] == 'phone_scene':
-        call ls_phone_scene(ls_act[1])
+    elif ls_act[0] == 'phone_call':
+        call ls_phone_call(ls_act[1], ls_act[2])
     jump ls_loop
 
 
@@ -190,7 +191,25 @@ label ls_play_queue:
     return
 
 
-# A confession or a breakup started from the phone.
+# Telling someone how you feel, or ending it, from the phone: you call them first. Hang up before they
+# pick up and nothing happens. Once they answer, you ask to meet, and the scene plays in person.
+label ls_phone_call(pid, kind):
+    $ renpy.block_rollback()
+    $ ls_stage(ls_view_loc or 'home', E.tod(E.SLOTS[min(gs['slot'], 3)]))
+    $ phone_set_clock(ls_phone_clock())
+    call phone_call(E.PEOPLE[pid]['short'], incoming=False)
+    if not _return:
+        $ renpy.notify("You hung up before %s picked up." % E.PEOPLE[pid]['short'])
+        return
+    $ renpy.pause(1.8, hard=True)
+    $ phone_hang_up()
+    $ ls_sc = E.confess(gs, pid) if kind == 'confess' else E.break_up(gs)
+    if ls_sc:
+        call ls_phone_scene(ls_sc)
+    return
+
+
+# The scene that follows the call.
 label ls_phone_scene(sc):
     $ renpy.block_rollback()
     $ p_name = E.PEOPLE[sc['pid']]['short']

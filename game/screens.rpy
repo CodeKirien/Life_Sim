@@ -578,6 +578,7 @@ screen about():
             if gui.about:
                 text "[gui.about!t]"
             text _("Fonts: Oswald, Space Mono and Inter, under the SIL Open Font License.")
+            text _("Phone UI: Ren'Py Phone Skins (Midnight) by Julius Schmidt. Its font, Liberation Sans, is under the SIL Open Font License.")
             text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]") size 18 color LS_DIM
 
 

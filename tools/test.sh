@@ -28,7 +28,7 @@ run() {
 }
 
 cases=("$@")
-[ ${#cases[@]} -eq 0 ] && cases=(new_game romance dating day)
+[ ${#cases[@]} -eq 0 ] && cases=(new_game romance dating day phone)
 fail=0
 for c in "${cases[@]}"; do
   # One process per playthrough: each starts from the main menu.
