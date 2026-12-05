@@ -1,0 +1,152 @@
+# Marcus Bell. Dialogue: game/story/marcus.rpy.
+# Converted from the HTML version (the converter, tools/to_renpy.js, is in git history). This file is the source now.
+# Dialogue for these lives in game/story/*.rpy.
+
+PERSON = {
+    'id': 'marcus',
+    'name': 'Marcus Bell',
+    'short': 'Marcus',
+    'title': 'The Gym Regular',
+    'color': '#7aa8ff',
+    'bio': 'Bus mechanic by day, gym fixture by dawn. Played semi-pro ball overseas until his knee said no. Has a nine-year-old named Kiara and a joke for every feeling.',
+    'birthday': '2029-05-19',
+    'gateStat': 'fitness',
+    'gates': {'4': 2, '7': 3, '9': 4},
+    'spots': [
+        {
+            'days': [1, 3, 5],
+            'slots': ['morning'],
+            'place': 'Ironside Gym',
+            'cost': 6,
+            'gains': {'fitness': 1},
+        },
+        {
+            'days': [2, 4],
+            'slots': ['evening'],
+            'place': 'Dellwood Rec Center (open gym)',
+            'cost': 0,
+            'gains': {'fitness': 1},
+        },
+        {
+            'days': [6],
+            'slots': ['afternoon'],
+            'place': 'Dellwood Courts',
+            'cost': 0,
+            'gains': {'fitness': 1},
+            'seasons': ['Spring', 'Summer', 'Fall'],
+        },
+        {
+            'days': [6],
+            'slots': ['afternoon'],
+            'place': 'Dellwood Rec Center gym',
+            'cost': 0,
+            'gains': {'fitness': 1},
+            'seasons': ['Winter'],
+        },
+    ],
+    'free': [{'days': [2, 4], 'slots': ['evening']}, {'days': [0], 'slots': ['afternoon', 'evening']}],
+    'meetTeaser': 'Ironside Gym. A big guy in a knee brace is coaching strangers who didn\'t ask to be coached.',
+    'loves': ['gym', 'basketball', 'run', 'cook', 'skate'],
+    'likes': ['newfood', 'climbing', 'horror', 'swim'],
+    'hates': ['thrift', 'pottery', 'museum'],
+    'inviteTexts': [
+        '{act} {when}. Kiara\'s with her mom. Don\'t leave me alone with my thoughts.',
+        'Yo. {act}? {when}? I\'ll even let you win.',
+    ],
+    'readyText': 'You got a minute soon? Need to talk to somebody. Not a joke this time.',
+    'gatedText': 'I\'d ask you to train with me but you\'d get hurt. Not playing. Get your legs under you first. (Needs Fitness {rank}.)',
+    'stallText': 'Gym\'s been missing you. And by gym I mean me. And by me I mean the squat rack.',
+    'birthdayText': '35 today. Kiara made me a card that says "happy birthday old man." She\'s not wrong.',
+    'hangouts': [{'min': 1}, {'min': 1}, {'min': 1}, {'min': 4}, {'min': 4}, {'min': 7}, {'min': 7}],
+    'scenes': {
+        '1': {
+            'title': 'Spotter',
+            'choice': {'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}]},
+        },
+        '2': {'title': 'Kiara', 'choice': {'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}]}},
+        '3': {
+            'title': 'The Brace',
+            'choice': {'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}]},
+        },
+        '4': {
+            'title': 'Hard Foul',
+            'choice': {'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}]},
+        },
+        '5': {
+            'title': 'Lisbon',
+            'choice': {
+                'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}, {'score': 'okay', 'flirt': True}],
+            },
+        },
+        '6': {
+            'title': 'The Flyer',
+            'choice': {'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}]},
+        },
+        '7': {
+            'title': 'Homework',
+            'choice': {
+                'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}, {'score': 'great', 'flirt': True}],
+            },
+        },
+        '8': {'title': 'Moving', 'choice': {'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}]}},
+        '9': {
+            'title': 'First Practice',
+            'choice': {'options': [{'score': 'great'}, {'score': 'okay'}, {'score': 'bad'}]},
+        },
+        '10': {
+            'title': 'Coach Bell',
+            'choice': {'options': [{'score': 'great'}, {'score': 'great'}, {'score': 'great'}]},
+        },
+    },
+    'moments': [
+        {
+            'id': 'marcus_kiara',
+            'date': '2030-03-09',
+            'slot': 'morning',
+            'minRank': 6,
+            'name': 'Kiara\'s all-star game',
+            'place': 'Dellwood Rec Center',
+            'points': 10,
+        },
+    ],
+    'romanceable': True,
+    'interestedIn': ['woman'],
+    'romance': {
+        'busy': [{'days': [1, 2, 3, 4, 5], 'slots': ['morning']}, {'days': [6], 'slots': ['morning']}],
+        'confess': {'warm': True},
+        'confessLater': True,
+        'scene10': {
+            'title': 'Coach Bell',
+            'choice': {'options': [{'score': 'great'}, {'score': 'great'}, {'score': 'great'}]},
+        },
+        'ending': 'Marcus stopped being mad and started coaching. Some weekends there are three people in the car to Columbus, and the snacks are the good ones.',
+        'dateLoves': ['skating', 'bonfire', 'nightmarket'],
+        'dateHates': ['museum_night'],
+        'dateLoveLine': True,
+        'dateHateLine': True,
+        'dateLines': {'skating': True, 'bonfire': True, 'nightmarket': True},
+        'dateGeneric': 2,
+        'first': True,
+        'kiss': True,
+        'night': True,
+        'jealous': True,
+        'breakup': True,
+        'dumped': True,
+        'breakupText': 'Gonna need a little time. Still see you at the gym. Do your squats.',
+        'missText': 'Been a minute. Kiara asked where you went. I said "busy." Are you busy?',
+        'sweetTexts': [
+            'Kiara says hi. Actually she said "tell your girlfriend I\'m better at free throws." Same thing.',
+            'Did my rubber bands. Proud of me? Be proud of me.',
+            'Thinking about you between sets. Lost count of reps. Your fault.',
+        ],
+        'yesTexts': [
+            '{spot}, {when}. I\'m there. Ironing a shirt. I own an iron.',
+            'A date! {when}. Getting a babysitter. Kiara says she doesn\'t need one. She does.',
+        ],
+        'stoodUpText': 'Got a sitter and everything. Kiara asked where you were. I didn\'t know what to say.',
+        'cancelText': 'All good. Life happens. Kiara\'s happy, she gets pizza night.',
+        'birthdayText': 'Birthday today. Kiara made me a card that says "WORLD\'S OKAYEST DAD." Come see it.',
+        'secretDate': True,
+    },
+    'ending': 'Marcus stopped being mad and started coaching.',
+}

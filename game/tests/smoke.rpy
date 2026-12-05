@@ -1,0 +1,94 @@
+# Automated playthroughs. Run with:  renpy.sh <project> test smoke   (needs a display; tools/test.sh uses Xvfb)
+# Screenshots go to the folder in the SHOTS environment variable (default: tests/shots).
+
+init python:
+    import os as _os
+    def shot(name):
+        d = _os.environ.get('SHOTS') or _os.path.join(config.basedir, 'tests', 'shots')
+        if not _os.path.isdir(d):
+            _os.makedirs(d)
+        renpy.screenshot(_os.path.join(d, name + '.png'))
+
+testcase new_game:
+    pause 1.0
+    $ shot("00-title")
+    click "Start"
+    pause 1.5
+    type "Sam"
+    keysym "K_RETURN"
+    pause 1.0
+    $ shot("01-gender")
+    click "A man"
+    advance until screen "how_to_play" timeout 60
+    $ shot("02-howto")
+    click "GOT IT"
+    pause until screen "city_map" timeout 20
+    pause 1.0
+    $ shot("03-map")
+    run SetVariable('ls_test_act', ('loc', 'home'))
+    pause until screen "location" timeout 20
+    pause 1.0
+    $ shot("04-home")
+    run SetVariable('ls_test_act', ('map',))
+    pause until screen "city_map" timeout 10
+    run Show("phone")
+    pause 1.0
+    $ shot("05-phone-texts")
+    run Function(ls_phone_go, 'jobs')
+    pause 0.5
+    $ shot("06-phone-jobs")
+    run Function(ls_phone_go, 'cal')
+    pause 0.5
+    $ shot("07-phone-cal")
+    run Function(ls_phone_go, 'plan')
+    pause 0.5
+    $ shot("08-phone-plan")
+    run Function(ls_close_phone)
+    pause 0.5
+
+testcase romance:
+    run Start("debug_romance")
+    pause until screen "city_map" timeout 20
+    pause 1.0
+    $ shot("10-map-rosa")
+    run SetVariable('ls_test_act', ('loc', 'cafe'))
+    pause until screen "location" timeout 20
+    pause 1.0
+    $ shot("11-cafe")
+    run SetVariable('ls_test_act', ('do', 'hangout:rosa', None))
+    advance until screen "choice" timeout 60
+    pause 0.5
+    $ shot("12-rank9-menu")
+    click "Rosa. I don't want"
+    advance until screen "rank_card" timeout 60
+    pause 0.6
+    $ shot("13-dating")
+    advance until screen "city_map" timeout 60
+    run [SetVariable('ls_phone_tab', 'love'), Show('phone')]
+    pause 0.8
+    $ shot("14-love")
+
+testcase dating:
+    run Start("debug_dating")
+    pause until screen "city_map" timeout 20
+    run [SetVariable('ls_phone_tab', 'love'), SetVariable('ls_phone_dates_for', 'rosa'), Show('phone')]
+    pause 0.8
+    $ shot("20-ask-out")
+    $ _o = [o for o in E.date_options(gs, 'rosa') if o['day'] == gs['day']][0]
+    $ ls_plan('rosa', _o)
+    run Function(ls_close_phone)
+    pause 0.5
+    $ shot("21-map-date")
+    run SetVariable('ls_test_act', ('loc', _o['loc']))
+    pause until screen "location" timeout 20
+    pause 0.8
+    $ shot("22-date-location")
+    run SetVariable('ls_test_act', ('do', 'date:rosa:%s' % _o['spot'], None))
+    advance until screen "choice" timeout 60
+    pause 0.5
+    $ shot("23-date-menu")
+    keysym "K_DOWN"
+    keysym "K_RETURN"
+    advance until screen "date_card" timeout 60
+    pause 0.6
+    $ shot("24-date-card")

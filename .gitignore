@@ -1,3 +1,14 @@
 dist/
 node_modules/
 .DS_Store
+__pycache__/
+*.rpyc
+*.rpymc
+*.rpyb
+game/cache/
+game/saves/
+tests/shots/
+log.txt
+errors.txt
+traceback.txt
+save_dump.txt

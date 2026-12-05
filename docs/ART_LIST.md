@@ -1,6 +1,6 @@
 # Art list
 
-Every image the game looks for, and where to put it. The game runs fine without any of them: anything missing gets a drawn placeholder (a colored backdrop for places, a simple bust for people). Drop a file into its slot, reload, and it shows up. No code changes.
+Every image the game looks for, and where to put it. The game runs fine without any of them: anything missing gets a drawn placeholder (a colored backdrop for places, a simple bust for people). Drop a file into its slot and restart the game (Shift+R reloads it while developing). No code changes.
 
 Each placeholder background shows the exact file it's waiting for in its top-right corner.
 
@@ -8,10 +8,10 @@ Each placeholder background shows the exact file it's waiting for in its top-rig
 
 | Kind | Folder | Format | Size |
 | --- | --- | --- | --- |
-| Backgrounds | `assets/bg/` | `.webp` (JPEG quality is fine) | 1920×1080 |
-| Character sprites | `assets/sprites/<person>/` | `.png` with a transparent background | about 900×1600, feet or waist at the bottom edge |
-| Key art (CGs) | `assets/cg/` | `.webp` | 1920×1080 |
-| City map | `assets/map/` | `.webp` | 1920×1080 or wider |
+| Backgrounds | `game/images/bg/` | `.webp` (JPEG quality is fine) | 1920×1080 |
+| Character sprites | `game/images/sprites/<person>/` | `.png` with a transparent background | any size; they're scaled to stand about 860 px tall (on a 1080 px screen). About 760×1400 or taller works well. |
+| Key art (CGs) | `game/images/cg/` | `.webp` (or `.png`, `.jpg`) | 1920×1080 |
+| City map | `game/images/map/` | `.webp` | 1300×940 (it's scaled to fit that box) |
 
 - **Sprites** are drawn bottom-aligned, so crop them at the waist or hips with the body touching the bottom edge. Leave a little space above the head. Keep every expression of one person the same size and position, so they don't jump when the expression changes.
 - **Backgrounds** sit behind the dialogue box (bottom quarter) and the action panel on the right of location screens, so keep the interesting parts in the upper left and middle.
@@ -50,14 +50,14 @@ Each folder needs `neutral.png`, `happy.png`, `sad.png`, `angry.png`, `surprised
 
 | Person | Folder | Who they are |
 | --- | --- | --- |
-| Rosa Delgado | `assets/sprites/rosa/` | Runs Juniper Café, which her mother opened in 1989. Works too much. Has no patience for people who tell her what she wants to hear. |
-| Theo Park | `assets/sprites/theo/` | Lives across the hall. Works days at Spin Cycle Records. Hosts the Thursday open mic at The Lantern and has never once played it himself. |
-| Nia Okafor | `assets/sprites/nia/` | PhD candidate in urban ecology, studying why some streets are ten degrees hotter than others. The landlord's daughter. Sharp, dry, and running on fumes. |
-| Marcus Bell | `assets/sprites/marcus/` | Bus mechanic by day, gym fixture by dawn. Played semi-pro ball overseas until his knee said no. Has a nine-year-old named Kiara and a joke for every feeling. |
-| June Whitaker | `assets/sprites/june/` | Seventy-four. Retired botanist and illustrator. Keeps a plot at the community garden and a kettle on at all hours. Goes to bed by nine. |
-| Kai Moreno | `assets/sprites/kai/` | Runs the bar at The Lantern like a magic act. Knows everyone's order and nobody's business. Never talks about Miami, or the kitchen he walked out of. |
-| Elena Voss | `assets/sprites/elena/` | Eleven years in the Harbor General ER, mostly nights. Lives on diner coffee and gallows humor. Her brother Danny is eight months sober, and she counts every one. |
-| Jordan Hale | `assets/sprites/jordan/` | Shoots strangers on the street with a film camera older than they are. Has had nine gallery rejections this year and framed every one of them. Their mom still thinks it's a phase. |
+| Rosa Delgado | `game/images/sprites/rosa/` | Runs Juniper Café, which her mother opened in 1989. Works too much. Has no patience for people who tell her what she wants to hear. |
+| Theo Park | `game/images/sprites/theo/` | Lives across the hall. Works days at Spin Cycle Records. Hosts the Thursday open mic at The Lantern and has never once played it himself. |
+| Nia Okafor | `game/images/sprites/nia/` | PhD candidate in urban ecology, studying why some streets are ten degrees hotter than others. The landlord's daughter. Sharp, dry, and running on fumes. |
+| Marcus Bell | `game/images/sprites/marcus/` | Bus mechanic by day, gym fixture by dawn. Played semi-pro ball overseas until his knee said no. Has a nine-year-old named Kiara and a joke for every feeling. |
+| June Whitaker | `game/images/sprites/june/` | Seventy-four. Retired botanist and illustrator. Keeps a plot at the community garden and a kettle on at all hours. Goes to bed by nine. |
+| Kai Moreno | `game/images/sprites/kai/` | Runs the bar at The Lantern like a magic act. Knows everyone's order and nobody's business. Never talks about Miami, or the kitchen he walked out of. |
+| Elena Voss | `game/images/sprites/elena/` | Eleven years in the Harbor General ER, mostly nights. Lives on diner coffee and gallows humor. Her brother Danny is eight months sober, and she counts every one. |
+| Jordan Hale | `game/images/sprites/jordan/` | Shoots strangers on the street with a film camera older than they are. Has had nine gallery rejections this year and framed every one of them. Their mom still thinks it's a phase. |
 
 Their colors (used for name tags and highlights): Rosa orange, Theo mint, Nia yellow, Marcus periwinkle, June lavender, Kai pink, Elena lime, Jordan sky blue. Matching an outfit accent to the color helps.
 
@@ -89,11 +89,11 @@ Full-screen images for the big romance moments. They show over the background wh
 | `jordan-morning.webp` | Jordan: the morning after (nothing explicit) |
 | `jordan-rank10.webp` | Jordan: the romance Rank 10 scene, "Harbor Light" |
 
-To add a CG anywhere else, put `['@cg', 'some-id']` in a scene's lines and `assets/cg/some-id.webp` in the folder. `['@cgoff']` hides it again.
+To add a CG anywhere else, put `$ ls_cg('some-id')` in a scene in `game/story/` and `game/images/cg/some-id.webp` in the folder. `$ ls_cg(None)` hides it again. A CG whose file is missing is skipped.
 
 ## The city map: optional
 
-`assets/map/city-day.webp`, `city-evening.webp`, `city-night.webp`, or a single `city.webp`. The location pins sit on top at the positions in `js/data/locations.js` (`x` and `y`, in percent of the map's width and height), so an illustrated map should either follow the placeholder's layout or have those numbers adjusted to match it.
+`game/images/map/city-day.webp`, `city-evening.webp`, `city-night.webp`, or a single `city.webp`. The location pins sit on top at the positions in `game/lifesim/data/locations.py` (`x` and `y`, in percent of the map's width and height), so an illustrated map should either follow the placeholder's layout or have those numbers adjusted to match it.
 
 ## Free and cheap sources
 

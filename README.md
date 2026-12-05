@@ -1,6 +1,6 @@
 # Life Sim
 
-A visual novel life sim and dating sim about one year in a new city. It plays in the browser and is built to ship on itch.io.
+A visual novel life sim and dating sim about one year in a new city, made with [Ren'Py](https://www.renpy.org/) 8. It builds for Windows, Mac, Linux, the web (itch.io) and Android.
 
 You get four slots a day for 365 days. Each slot, pick a place on the city map, then what to do there. Pay rent, keep a job, grow six social stats, and get close to eight people with their own stories. Seven of them might fall for you, depending on who you are. Date one of them, carefully: one partner at a time, and people talk. On Day 365 you get a year in review.
 
@@ -8,78 +8,104 @@ Rated for mature themes (romance, drinking, grief). Nothing explicit: the big mo
 
 ## Play
 
-Open `index.html` in a browser. There's no build step or server, and it works offline.
+1. Get the Ren'Py SDK (8.3 or newer) from renpy.org and unpack it.
+2. Open the Ren'Py Launcher, set "Projects Directory" to the folder that holds this one, pick **Life Sim**, then **Launch Project**.
 
-- **Controls:** click, or use the arrow keys to move between map pins and options, Enter or Space to pick, P for the phone, Esc to go back. The mouse works everywhere.
-- **Saves:** automatic, in the browser's local storage. Saves from the first version still load: the game asks who you are, then carries on.
+- **Controls:** click, or use the arrow keys to move between map pins and options, Enter or Space to pick, P for the phone, Esc to go back.
+- **Saves:** Ren'Py's save and load screens, plus quick save. The ☰ button on the map opens the game menu.
+- **Rollback:** scroll the mouse wheel up (or press Page Up) to reread dialogue. You can't roll back past a choice the game has acted on, so a caught affair stays caught.
 
 ## Art
 
-The game ships with drawn placeholders for every place and person. Real art drops into fixed file slots in `assets/` with no code changes. `docs/ART_LIST.md` lists every file, its size and what it should show.
+The game ships with drawn placeholders for every place and person (`game/images/placeholder/`). Real art drops into fixed file slots under `game/images/` with no code changes. `docs/ART_LIST.md` lists every file, its size and what it should show.
 
-## Ship to itch.io
+## Build and ship
+
+All builds come from the Ren'Py Launcher, with the project selected.
+
+| Platform | How | Upload to itch.io as |
+| --- | --- | --- |
+| Windows, Mac, Linux | **Build Distributions** → "PC: Windows and Linux" and "Macintosh" | Downloadable zips, one per platform (tag them in itch.io's upload settings) |
+| Web | **Web** → "Build Web Application" (the Launcher downloads web support the first time) | HTML game: zip the `Life_Sim-<version>-web` folder, tick "This file will be played in the browser", set the viewport to 1280×720 with fullscreen on |
+| Android | **Android** → install the SDK and a key (once, the Launcher walks you through it), then "Build Package" | The `.apk`, or an `.aab` for Google Play |
+
+From the command line, the same builds are:
 
 ```
-./tools/build-itch.sh
+renpy.sh launcher distribute <path-to-Life_Sim>              # desktop zips into ../Life_Sim-dists/
+renpy.sh launcher web_build <path-to-Life_Sim>               # needs web support installed from the Launcher
+renpy.sh launcher android_build <path-to-Life_Sim> assembleRelease  # needs the Android SDK and a key
 ```
 
-Upload `dist/life-sim.zip` as an HTML game. Check "This file will be played in the browser". The same zip also works as an offline download. On the itch.io page, set the content rating to mature themes (romance and drinking, nothing explicit). The build script runs the content check first and stops if it fails.
+butler (itch.io's uploader) can push each one, e.g. `butler push Life_Sim-1.0-pc.zip you/life-sim:windows-linux`.
+
+The web build is around 30 MB before real art and takes a few seconds to start. On phones, Ren'Py uses the touch layouts in `screens.rpy`. On itch.io, set the content rating to mature themes (romance and drinking, nothing explicit).
 
 ## Project layout
 
 ```
-index.html            loads everything in order
-css/style.css         the look: slanted panels, the map, sprites, scenes
-assets/               art slots (see docs/ART_LIST.md); empty means placeholders
-js/data/              content only, no logic
-  config.js           economy and tuning numbers (rent, thresholds, romance…)
-  calendar.js         the year: key dates, seasons, weather odds
-  stats.js            six stats and their rank titles
-  jobs.js             jobs, shifts, pay, requirements
-  activities.js       everyday activities
-  events.js           one-day holiday activities
-  texts.js            phone contacts, system texts, opening and ending
-  locations.js        the city map: places, pin positions, which activities happen where
-  dates.js            date spots, plus Valentine's Day and New Year's Eve dates
-  people/*.js         one file per person: schedule, likes, Rank 1–10 scenes, dated moment,
-                      and for love interests, who they're into and their romance scenes
-js/engine.js          game rules, with no DOM (also runs headless in Node)
-js/ui/                screens
-  core.js             title, new game, top bar, what happens after you pick something
-  scene.js            the visual novel player, art slots and placeholders
-  map.js              the city map
-  location.js         a place: background, people as sprites, what to do there
-  phone.js            the phone, including the LOVE tab
-  review.js           the end of the year
-tools/simulate.js     plays whole years headless to catch errors and check balance
-tools/check-content.js checks every scene, speaker, expression, place and romance piece
-tools/build-itch.sh   packages the zip
+game/
+  script.rpy          the day loop: map → place → activity → scene → day card
+  characters.rpy      everyone's name tag and color
+  images.rpy          art slots and placeholder fallbacks; the stage helpers (ls_stage, ls_cg)
+  game_screens.rpy    the top bar, city map, locations, the cards between scenes, year in review
+  phone.rpy           the phone: texts, bank, jobs, calendar, planner, stats, people, LOVE
+  gui.rpy, screens.rpy, options.rpy   Ren'Py's own menus and settings, in the game's colors
+  story/              every line of dialogue, as Ren'Py labels
+    <person>.rpy      Rank 1–10 scenes, hangouts, dated moments, romance scenes and date lines
+    dates.rpy         one scene per date spot
+    shared.rpy        the opening, eviction and the finale
+  lifesim/            the rules, in plain Python with no Ren'Py imports
+    engine.py         days, activities, jobs, money, people, romance, dates, the year review
+    data/             content without dialogue: config, calendar, stats, jobs, activities,
+                      events, texts, locations, dates, people/<person>.py
+  images/             art slots (see docs/ART_LIST.md); empty means placeholders
+  tests/              automated playthroughs (not shipped)
+tools/
+  simulate.py         plays whole years headless to check balance
+  check_data.py       every scene the engine can ask for exists; every place, stat and spot is real
+  test.sh             data check, simulator, Ren'Py lint and the playthroughs, with screenshots
 docs/DECISIONS.md     design decisions and tuning
 docs/ART_LIST.md      every art file the game looks for
 ```
 
-Adding content never touches the engine. To add an activity, a job, a holiday, a place or a date spot, add an entry to the matching data file. A new person needs a new `<script>` line in `index.html`.
+The game state is one dictionary, `gs`. Only `lifesim/engine.py` changes it. Ren'Py saves it like any other variable. Random rolls go through `renpy.random`, so rolling back never rerolls a result.
 
 ### Writing scenes
 
-Scene lines are `[speaker, text]`. `''` is narration and `'You'` is the player. A speaker can carry an expression, like `['Rosa:happy', '…']`; the expressions are neutral, happy, sad, angry, surprised and blush. `{name}` is the player's name. Stage directions:
+Scenes are ordinary Ren'Py script. Each starts as a label the engine names:
 
-| Line | Does |
+| Label | When it plays |
 | --- | --- |
-| `['@bg', 'rooftop']` | change the background to a location |
-| `['@enter', 'theo', 'right', 'happy']` | bring someone on (position and expression optional) |
-| `['@exit', 'theo']` | take them off |
-| `['@fade']` | fade to black and back |
-| `['@cg', 'rosa-kiss']` / `['@cgoff']` | show or hide key art, if it exists |
+| `rosa_rank4` | Rosa's Rank 4 scene |
+| `rosa_rank10_romance` | Rank 10 when you're dating her |
+| `rosa_hangout3` | a hangout before her next rank |
+| `rosa_moment_rosa_anniv` | a one-day event with her |
+| `rosa_confess_warm`, `rosa_confess_phone` | getting together, in person or from the phone |
+| `rosa_first`, `rosa_kiss`, `rosa_night` | date milestones |
+| `rosa_jealous`, `rosa_breakup`, `rosa_dumped`, `rosa_secret` | the cheating and breakup paths |
+| `rosa_date_<spot>`, `rosa_date_generic1`, `rosa_date_love`, `rosa_date_hate` | her lines during a date |
+| `date_<spot>` | the date itself; it calls the person's lines from the middle |
 
-People who speak walk on by themselves, so most scenes need no stage directions. A choice option with `flirt: true` is marked 💗 and only shows to players that person could be into.
+Inside a scene:
+
+- Use `rosa happy "…"` for dialogue, `"…"` for narration and `mc "…"` for the player.
+- Expressions are neutral, happy, sad, angry, surprised and blush.
+- `[player_name]` is the player's name. `[p_name]` is the person the scene is about, and `[other_name]` is the third person in a jealousy scene.
+- The scene starts with that person at center. `show theo at ls_r` brings someone in, and `$ ls_bg('rooftop')` changes the place.
+- `$ ls_cg('rosa-kiss')` shows key art if the file exists, and `$ ls_cg(None)` hides it.
+
+A choice in a rank or date scene tells the engine how it went: each option starts with `$ ls_resolve(<option number>)`. An option marked 💗 carries `if ls_show(<n>)`, so it only shows to players that person could be into. The Rank 9 confession is `$ ls_resolve("confess")`.
 
 ## Checks
 
 ```
-node tools/check-content.js          # every scene line, place and romance piece points at something real
-node tools/simulate.js 20            # all strategies
-node tools/simulate.js 20 romance    # one strategy: mixed | worker | social | slacker | romance | cheater
+python3 tools/check_data.py              # scene labels and data references
+python3 tools/simulate.py 20             # all strategies
+python3 tools/simulate.py 20 romance     # one: mixed | worker | social | slacker | romance | cheater
+RENPY_SDK=~/renpy-8.x-sdk tools/test.sh  # all of the above, Ren'Py lint, and three playthroughs with screenshots
 ```
 
-The simulator prints, for each strategy, how often a year ends in eviction, plus average money, stat ranks, how far people get, where the time went, and how relationships went: how many players ended the year with a partner, when they started dating, and how many breakups.
+The simulator prints, for each strategy, how often a year ends in eviction, plus average money, stat ranks, how far people get, where the time went, and how relationships went.
+
+The playthroughs (`game/tests/smoke.rpy`) start a new game and visit the map, a location and every phone tab. They also confess to Rosa at Rank 9 and go on a date. Screenshots land in `tests/shots/`. On Linux without a display, `test.sh` uses `xvfb-run`.

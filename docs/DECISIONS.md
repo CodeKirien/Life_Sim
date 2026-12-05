@@ -1,6 +1,6 @@
 # Design decisions
 
-How the design doc's open questions were answered for this first version. Every number lives in `js/data/config.js` or the other data files, so each one can be changed without touching code.
+How the design doc's open questions were answered for this first version. Every number lives in `game/lifesim/data/config.py` or the other data files, so each one can be changed without touching code.
 
 ## Settled with Matthew
 
@@ -12,10 +12,19 @@ How the design doc's open questions were answered for this first version. Every 
 - **Scope:** the full first version, with all systems, plus three new love interests (Kai, Elena, Jordan). Eight people, each with Rank 1–10 arcs.
 - **Player character:** new in town. The player arrives the night before Day 1 with one month of rent and no job or friends. They choose their own name.
 - **Routines:** every slot is picked by hand. There's no auto-play.
+- **Version 3: Ren'Py.** The browser version is replaced by a Ren'Py 8 project that builds for Windows, Mac, Linux, the web and Android. Dialogue is native Ren'Py script (`game/story/`). The rules stayed in plain Python (`game/lifesim/`), ported line by line from the JavaScript engine, and the simulator gives the same results as before.
+
+## Ren'Py specifics
+
+- **Saves:** Ren'Py's own save slots and quick save. The whole game state is one dictionary, `gs`, saved with everything else.
+- **Rollback:** allowed for rereading dialogue, but blocked at every point where the engine has acted (a slot spent, an option picked, a date planned). Otherwise you could undo getting caught, or reroll a date.
+- **Randomness:** through `renpy.random`, so rollback and reload never change an outcome.
+- **Screens:** the map, the locations, the phone and the cards are custom screens at 1920×1080. Ren'Py's own menus (save, load, settings, history) use its standard screens in the game's colors. The quick menu is hidden on the map and at locations, where the ☰ button opens the game menu.
+- **Who sees which options:** 💗 choices and the Rank 9 confession are filtered by `ls_show()`, which asks the engine, so the rules stay in one place.
 
 ## The map
 
-- **20 places** in 7 districts (`js/data/locations.js`). Every activity, event, job and hangout spot belongs to one, matched by its `place` label or an explicit `loc`.
+- **20 places** in 7 districts (`game/lifesim/data/locations.py`). Every activity, event, job and hangout spot belongs to one, matched by its `place` label or an explicit `loc`.
 - **Pins** show faces for people who are there (a "?" for someone you haven't met), ★ for holiday events, invites, interviews and moments, $ for your shift, and ♥ for a date. Places with nothing on are dimmed.
 - **Calling out:** if you have a shift, its pin is outlined, and picking anything elsewhere asks first, because it's a strike.
 - **Oversleeping** skips the map and puts you straight into your apartment.
@@ -150,7 +159,7 @@ Below 20, they end it. Your partner also sends the occasional sweet text, and a 
 
 ### Dates
 
-- **Planning:** from the LOVE tab, pick a spot and a time in the next week (`js/data/dates.js`: nine spots, each tied to a place, slots, days and seasons). Times when you work are left out, and so are times your partner is busy. One planned date at a time.
+- **Planning:** from the LOVE tab, pick a spot and a time in the next week (`game/lifesim/data/dates.py`: nine spots, each tied to a place, slots, days and seasons). Times when you work are left out, and so are times your partner is busy. One planned date at a time.
 - **Going:** the date shows as a ♥ pin on the map. It's a short scene: a shared opening, a line from your partner, one choice, then their reaction.
 - **Milestones,** each with its own scene per person: the first date, the first kiss (from the 2nd date, at closeness 60+) and a night together (from the 4th date, at closeness 78+, after the kiss). The night fades to black.
 - **Holidays:** Valentine's Day (evening) and New Year's Eve (late night) dates appear by themselves when you're with someone.
@@ -185,4 +194,4 @@ A LOVE section shows who you ended the year with, the days together, the dates a
 - **Explicit content:** none, by design.
 - **Polyamory or multiple partners:** one partner at a time is a deliberate rule for this version.
 - **Real art:** placeholders only. `ART_LIST.md` is the shopping list.
-- **A desktop wrapper (Electron or Tauri):** still optional, for later.
+- **Voice and music:** none yet. Ren'Py's `play music` and `voice` statements can go straight into the story labels later.
