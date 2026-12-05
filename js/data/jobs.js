@@ -86,7 +86,7 @@ LS.data.jobs = [
     shifts: [{ days: [4, 5, 6], slot: 'evening' }, { days: [5, 6], slot: 'late', heavy: true }],
     pay: 50, tips: { base: 15, perRank: 16, stat: 'charm' },
     holidays: 'open', req: { charm: 3, courage: 2 }, interviewCourage: 2,
-    boss: 'Ines',
+    coworker: 'kai', boss: 'Ines',
     offers: [{ days: [3], slot: 'evening' }],
     gains: { charm: 1 },
   },

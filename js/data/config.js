@@ -41,6 +41,33 @@ LS.data.config = {
   weeklyInviteChance: 0.3,
   shiftOfferChance: 0.1,
 
+  // Romance: one partner at a time. Closeness (0-100) is the relationship's health.
+  romance: {
+    startCloseness: 50,       // when you start dating
+    startClosenessWarm: 65,   // ...if you flirted with them at least `warmFlirts` times first
+    warmFlirts: 2,
+    hangoutCloseness: 4,      // seeing your partner at their usual spot
+    dateCloseness: { great: 14, okay: 8, bad: 2 },
+    datePref: { loves: 6, neutral: 0, hates: -6 }, // their taste in date spots
+    dateAffection: 5,         // affection points from any date
+    decayAfterDays: 10,       // days apart before closeness starts to slip
+    decayPerDay: 3,
+    breakupBelow: 20,         // closeness under this ends it
+    sweetTextChance: 0.12,    // partner texts you something nice on a given morning
+    standUpCloseness: 25,     // planned a date and didn't show
+    standUpAffection: 8,
+    cancelCloseness: 6,
+    // Cheating: a 💗 choice in someone else's scene, or a secret date, while you're with someone.
+    flirtCaughtChance: 0.3,
+    secretDateCaughtChance: 0.45,
+    publicBonus: 0.15,        // date spots marked public are easier to get caught at
+    secretDateRank: 7,        // how close you need to be with someone to ask them out on the side
+    caughtCloseness: 30,
+    caughtToBreakup: 2,       // caught this many times and it's over
+    breakupAffection: 20,     // affection lost with an ex
+    milestones: { kiss: { dates: 2, closeness: 60 }, night: { dates: 4, closeness: 78 } },
+  },
+
   // Bonus days: like rainy days, some days boost certain gains.
   bonusRules: [
     { when: { weather: 'rain' }, stats: ['knowledge'], mult: 2, label: 'RAINY DAY · KNOWLEDGE ×2' },

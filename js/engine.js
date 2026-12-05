@@ -15,6 +15,13 @@
   const JOBS = Object.fromEntries(D.jobs.map(j => [j.id, j]));
   const ACTS = Object.fromEntries(D.activities.map(a => [a.id, a]));
   const EVENTS = Object.fromEntries(D.events.map(e => [e.id, e]));
+  const LOCS = Object.fromEntries((D.locations || []).map(l => [l.id, l]));
+  const DATES = Object.fromEntries((D.dates || []).map(d => [d.id, d]));
+  const PLACE_LOC = {};
+  (D.locations || []).forEach(l => (l.places || []).forEach(pl => { PLACE_LOC[pl] = l.id; }));
+  // Which map location something happens at: its own `loc`, else the location that lists its place label.
+  const locOf = (src, place) => (src && src.loc) || PLACE_LOC[place || (src && src.place)] || 'home';
+  const GENDERS = ['woman', 'man', 'nonbinary'];
 
   const rand = () => (LS.rand || Math.random)();
   const pick = arr => arr[Math.floor(rand() * arr.length)];
@@ -74,11 +81,13 @@
   }
 
   // ── State ──────────────────────────────────────────────
-  function newGame(name) {
+  function newGame(name, gender) {
     const s = {
-      v: 1, name: name || 'You', day: 0, slot: 0, cash: cfg.startCash,
+      v: 2, name: name || 'You', day: 0, slot: 0, cash: cfg.startCash,
+      player: { gender: GENDERS.includes(gender) ? gender : 'nonbinary' },
+      romance: newRomance(), queue: [],
       stats: Object.fromEntries(STAT_IDS.map(id => [id, 0])),
-      people: Object.fromEntries(D.people.map(p => [p.id, { met: false, pts: 0, rank: 0, last: -1, signaled: false, gateSignaled: 0, stalled: false, choices: [], momentsDone: [] }])),
+      people: Object.fromEntries(D.people.map(p => [p.id, newPerson()])),
       jobs: [], applications: [], overslept: false, today: {},
       texts: [], textSeq: 0, invites: [], offers: [],
       inventory: { gifts: 0 }, ledger: [], flags: {}, missedRents: 0, ended: null, pending: null,
@@ -91,6 +100,21 @@
     startDay(s, {});
     return s;
   }
+  function newPerson() { return { met: false, pts: 0, rank: 0, last: -1, signaled: false, gateSignaled: 0, stalled: false, choices: [], momentsDone: [] }; }
+  function newRomance() {
+    return { partner: null, since: -1, closeness: 0, lastSeen: -1, caught: 0, dates: 0, milestones: [], planned: null, exes: [], history: [], flirt: {}, decayNoted: false };
+  }
+  // Older saves: fill in anything added since they were made. Returns the same object.
+  function upgrade(s) {
+    if (!s) return s;
+    if (!s.player) s.player = { gender: null };
+    if (!s.romance) s.romance = newRomance();
+    if (!s.queue) s.queue = [];
+    D.people.forEach(p => { if (!s.people[p.id]) s.people[p.id] = newPerson(); });
+    s.v = 2;
+    return s;
+  }
+  function setGender(s, g) { if (GENDERS.includes(g)) s.player.gender = g; }
 
   // ── Money ──────────────────────────────────────────────
   function earn(s, amt, label) {
@@ -219,6 +243,7 @@
     if (day.events.length) total += cfg.holidayTogetherBonus;
     p.last = s.day;
     if (p.stalled) p.stalled = false;
+    if (s.romance.partner === pid) { seePartner(s, rc.hangoutCloseness); res.notes.push(`${def.short} is glad you came. (Closeness ${s.romance.closeness})`); }
     const before = p.pts;
     p.pts = Math.max(thr(p.rank) || 0, p.pts + total);
     res.people.push({ pid, name: def.short, mood: why, delta: p.pts - before });
@@ -238,23 +263,300 @@
     res.scene = { type: 'rank', pid, rank: 1 };
   }
 
-  // Called by the UI once a rank scene's choice is picked (or immediately, for a scene with no choice).
+  // ── Romance ────────────────────────────────────────────
+  const rc = cfg.romance;
+  const R = s => s.romance;
+  // Is this person open to dating the player at all?
+  function interested(s, pid) {
+    const def = PEOPLE[pid];
+    return !!(def.romanceable && def.romance && (def.interestedIn || []).includes(s.player.gender));
+  }
+  // Can the player start dating them right now?
+  function canConfess(s, pid, rank) {
+    return interested(s, pid) && !R(s).partner && !R(s).exes.includes(pid) && s.people[pid].met && (rank || s.people[pid].rank) >= 9;
+  }
+  const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+  function seePartner(s, amt) { const r = R(s); r.lastSeen = s.day; r.decayNoted = false; r.closeness = clamp(r.closeness + amt); }
+  // Swap the {p} placeholder (the person a date or scene is with) in speakers and text. {name} is left for the UI.
+  function cast(lines, def) {
+    return (lines || []).map(l => l.map((x, i) => (i < 2 && typeof x === 'string' ? x.replace(/\{p\}/g, def.short) : x)));
+  }
+  function startDating(s, pid, how) {
+    const r = R(s);
+    r.partner = pid; r.since = s.day; r.lastSeen = s.day; r.caught = 0; r.dates = 0; r.milestones = []; r.planned = null; r.decayNoted = false;
+    r.closeness = (r.flirt[pid] || 0) >= rc.warmFlirts ? rc.startClosenessWarm : rc.startCloseness;
+    r.history.push({ pid, from: s.day, to: null, how });
+  }
+  // End the relationship. who: 'them' (they ended it) or 'you'.
+  function endRelationship(s, who) {
+    const r = R(s), pid = r.partner;
+    if (!pid) return null;
+    const h = r.history[r.history.length - 1];
+    if (h) { h.to = s.day; h.ended = who; }
+    r.exes.push(pid);
+    r.partner = null; r.planned = null;
+    const p = s.people[pid];
+    p.pts = Math.max(thr(p.rank) || 0, p.pts - rc.breakupAffection);
+    return pid;
+  }
+  function queueScene(s, sc) { s.queue.push(sc); if (s.queue.length > 6) s.queue.shift(); }
+  function breakupScene(s, pid, why) {
+    const def = PEOPLE[pid];
+    const lines = cast(why === 'you' ? def.romance.dumped : def.romance.breakup, def);
+    queueScene(s, { pid, banner: { k: why === 'you' ? 'IT\'S OVER' : 'HEARTBREAK', n: def.short, tt: why === 'you' ? 'You ended it.' : `${def.short} ended it.` }, lines, mood: 'sad' });
+  }
+  // The player was flirting with or dating someone else. Maybe the partner finds out.
+  function riskCaught(s, otherPid, chance, res) {
+    const r = R(s);
+    if (!r.partner || r.partner === otherPid || rand() >= chance) return false;
+    const pid = r.partner, def = PEOPLE[pid];
+    r.caught++;
+    r.closeness = clamp(r.closeness - rc.caughtCloseness);
+    const other = PEOPLE[otherPid].short;
+    queueScene(s, { pid, banner: { k: 'CAUGHT', n: def.short, tt: `${def.short} found out about ${other}.` }, lines: cast(def.romance.jealous, def).map(l => l.map((x, i) => (i === 1 ? x.replace(/\{other\}/g, other) : x))), mood: 'angry' });
+    if (res) res.notes.push(`💔 ${def.short} found out about you and ${other}.`);
+    if (r.caught >= rc.caughtToBreakup || r.closeness < rc.breakupBelow) {
+      endRelationship(s, 'them');
+      breakupScene(s, pid, 'them');
+      addText(s, pid, def.romance.breakupText || 'I need some space. Please don\'t text me for a while.');
+    }
+    return true;
+  }
+  // Rank scenes as they play for this player: romance variant at Rank 10, the confession option at Rank 9,
+  // and flirty (💗) options only for people who could be into the player.
+  function sceneFor(s, pid, rank) {
+    const def = PEOPLE[pid];
+    let sc = def.scenes[rank];
+    if (rank === 10 && R(s).partner === pid && def.romance && def.romance.scene10) sc = def.romance.scene10;
+    let options = sc.choice ? sc.choice.options.filter(o => !o.flirt || interested(s, pid)) : null;
+    if (rank === 9 && options && canConfess(s, pid, 9)) options = options.concat([Object.assign({ score: 'great', flirt: true, confess: true }, def.romance.confess)]);
+    return Object.assign({}, sc, { choice: options ? Object.assign({}, sc.choice, { options }) : null });
+  }
+  // The scene waiting to play: a rank-up or a date. Same shape for the UI either way.
+  function pendingScene(s) {
+    const pend = s.pending;
+    if (!pend) return null;
+    const def = PEOPLE[pend.pid];
+    if (pend.type === 'date') {
+      const sp = DATES[pend.spot];
+      const lines = cast(sp.lines, def).concat(cast(dateLinesFor(def, sp, pend.cheat), def));
+      return { pid: pend.pid, kind: 'date', loc: sp.loc, title: sp.name, banner: { k: pend.cheat ? 'A SECRET DATE' : (sp.on ? sp.on.toUpperCase() : 'DATE'), n: sp.name, tt: `with ${def.short}` }, lines, choice: { prompt: sp.choice.prompt.replace(/\{p\}/g, def.short), options: sp.choice.options.map(o => ({ text: o.text.replace(/\{p\}/g, def.short), score: o.score, flirt: o.flirt })) }, mood: null };
+    }
+    const sc = sceneFor(s, pend.pid, pend.rank);
+    const romantic = pend.rank === 10 && R(s).partner === pend.pid && !!(def.romance && def.romance.scene10);
+    const banner = pend.rank === 1 ? { k: 'NEW FACE', n: def.name, tt: def.title } : { k: `${def.short.toUpperCase()} · RANK ${pend.rank}${romantic ? ' · ♥' : ''}`, n: sc.title, tt: def.title };
+    return { pid: pend.pid, kind: 'rank', rank: pend.rank, loc: sc.loc || null, title: sc.title, banner, lines: sc.lines, choice: sc.choice };
+  }
+  function dateLinesFor(def, sp, cheat) {
+    const ro = def.romance;
+    const own = ro.dateLines && ro.dateLines[sp.id];
+    const out = own ? own.slice() : (ro.dateGeneric && ro.dateGeneric.length ? pick(ro.dateGeneric).slice() : []);
+    if (cheat && ro.secretDate) out.unshift(...ro.secretDate);
+    return out;
+  }
+
+  // Called by the UI once a scene's choice is picked (or immediately, for a scene with no choice).
   function resolveScene(s, optionIndex) {
     const pend = s.pending;
     if (!pend) return null;
+    if (pend.type === 'date') return resolveDate(s, optionIndex);
+    const sc = sceneFor(s, pend.pid, pend.rank);
     s.pending = null;
     const def = PEOPLE[pend.pid], p = s.people[pend.pid];
-    const scene = def.scenes[pend.rank];
-    const opt = scene.choice ? scene.choice.options[optionIndex || 0] : null;
+    const opt = sc.choice ? sc.choice.options[optionIndex || 0] : null;
     const delta = opt ? cfg.choicePoints[opt.score] : 0;
     if (pend.rank === 1) { p.met = true; p.last = s.day; }
     p.rank = pend.rank;
     p.pts = Math.max(thr(p.rank), p.pts + delta);
     p.signaled = false;
-    p.choices.push({ rank: pend.rank, score: opt ? opt.score : null, day: s.day });
+    p.choices.push({ rank: pend.rank, score: opt ? opt.score : null, day: s.day, flirt: !!(opt && opt.flirt) });
     s.log.rankUps.push({ day: s.day, pid: pend.pid, rank: p.rank });
+    let reply = opt ? opt.reply.slice() : [];
+    let romance = null;
+    if (opt && opt.flirt) {
+      R(s).flirt[pend.pid] = (R(s).flirt[pend.pid] || 0) + 1;
+      if (!opt.confess) riskCaught(s, pend.pid, rc.flirtCaughtChance);
+    }
+    if (opt && opt.confess) {
+      startDating(s, pend.pid, 'rank9');
+      if (R(s).closeness >= rc.startClosenessWarm && def.romance.confess.warm) reply = reply.concat(def.romance.confess.warm);
+      romance = 'dating';
+    }
+    if (R(s).partner === pend.pid) seePartner(s, rc.hangoutCloseness);
     signalCheck(s, pend.pid);
-    return { reply: opt ? opt.reply : [], score: opt ? opt.score : null, rank: p.rank, name: def.short };
+    return { reply: cast(reply, def), score: opt ? opt.score : null, rank: p.rank, name: def.short, romance, kind: 'rank' };
+  }
+
+  function resolveDate(s, optionIndex) {
+    const pend = s.pending, r = R(s);
+    s.pending = null;
+    const def = PEOPLE[pend.pid], sp = DATES[pend.spot], ro = def.romance;
+    const opt = sp.choice.options[optionIndex || 0];
+    let reply = cast(opt.reply, def);
+    const pref = (ro.dateLoves || []).includes(sp.id) ? 'loves' : (ro.dateHates || []).includes(sp.id) ? 'hates' : 'neutral';
+    const gain = rc.dateCloseness[opt.score] + (rc.datePref[pref] || 0);
+    if (pref === 'loves' && ro.dateLoveLine) reply.push(...cast([ro.dateLoveLine], def));
+    if (pref === 'hates' && ro.dateHateLine) reply.push(...cast([ro.dateHateLine], def));
+    const before = s.people[pend.pid].pts;
+    addAffection(s, pend.pid, rc.dateAffection + (opt.score === 'great' ? 2 : 0));
+    const affection = s.people[pend.pid].pts - before;
+    let milestone = null;
+    if (pend.cheat) {
+      r.flirt[pend.pid] = (r.flirt[pend.pid] || 0) + 1;
+      riskCaught(s, pend.pid, rc.secretDateCaughtChance + (sp.public ? rc.publicBonus : 0));
+    } else if (r.partner === pend.pid) {
+      r.dates++;
+      seePartner(s, gain);
+      const has = m => r.milestones.includes(m);
+      const ms = rc.milestones;
+      if (!has('first')) milestone = 'first';
+      else if (!has('kiss') && r.dates >= ms.kiss.dates && r.closeness >= ms.kiss.closeness) milestone = 'kiss';
+      else if (has('kiss') && !has('night') && r.dates >= ms.night.dates && r.closeness >= ms.night.closeness) milestone = 'night';
+      if (milestone) { r.milestones.push(milestone); if (ro[milestone]) reply = reply.concat(cast(ro[milestone], def)); }
+    }
+    s.log.dates = (s.log.dates || 0) + 1;
+    return { reply, score: opt.score, name: def.short, kind: 'date', closeness: pend.cheat ? null : r.closeness, gain: pend.cheat ? 0 : gain, pref, milestone, affection, rank: s.people[pend.pid].rank };
+  }
+
+  // Phone: tell someone at Rank 9+ how you feel (when it didn't happen in their Rank 9 scene).
+  function confess(s, pid) {
+    if (!canConfess(s, pid)) return null;
+    const def = PEOPLE[pid], ro = def.romance;
+    R(s).flirt[pid] = (R(s).flirt[pid] || 0) + 1;
+    startDating(s, pid, 'phone');
+    const lines = cast((ro.confessLater || [['', 'You ask {p} to meet you. Your heart is going hard enough to hear.'], ['You', 'I have to tell you something, and I need you to let me finish.']]).concat([['You', ro.confess.text.replace(/^💗\s*/, '')]], ro.confess.reply, R(s).closeness >= rc.startClosenessWarm && ro.confess.warm ? ro.confess.warm : []), def);
+    return { pid, banner: { k: 'CONFESSION', n: def.short, tt: def.title }, lines, mood: 'blush' };
+  }
+  function breakUp(s) {
+    const pid = R(s).partner;
+    if (!pid) return null;
+    endRelationship(s, 'you');
+    const def = PEOPLE[pid];
+    return { pid, banner: { k: 'IT\'S OVER', n: def.short, tt: 'You ended it.' }, lines: cast(def.romance.dumped, def), mood: 'sad' };
+  }
+  // Date spots and times the player could ask this person out for, over the next week.
+  function dateAvailable(def, sp, day, slot) {
+    if (!sp.slots.includes(slot) || sp.on) return false;
+    if (sp.days && !sp.days.includes(day.wd)) return false;
+    if (sp.seasons && !sp.seasons.includes(day.season)) return false;
+    if (sp.closed === 'federal' && day.federal) return false;
+    const busy = (def.romance.busy || []).some(b => b.days.includes(day.wd) && b.slots.includes(slot));
+    return !busy;
+  }
+  function dateOptions(s, pid) {
+    const def = PEOPLE[pid];
+    if (!def.romance) return [];
+    const out = [];
+    for (let d = s.day; d <= Math.min(s.day + 7, DAYS.length - 1); d++) {
+      const day = DAYS[d];
+      SLOTS.forEach((slot, si) => {
+        if (d === s.day && si < s.slot) return;
+        if (shiftsAt(s, d, slot).length) return; // you're working then
+        (D.dates || []).forEach(sp => {
+          if (!dateAvailable(def, sp, day, slot)) return;
+          out.push({ spot: sp.id, name: sp.name, loc: sp.loc, cost: sp.cost || 0, day: d, slot, label: `${dayLabel(d)} · ${SLOT_NAME[slot]} · ${sp.name}${sp.cost ? ` (${money(sp.cost)})` : ''}`, loved: s.people[pid].rank >= 5 && (def.romance.dateLoves || []).includes(sp.id) });
+        });
+      });
+    }
+    return out;
+  }
+  function planDate(s, pid, spotId, d, slot) {
+    const def = PEOPLE[pid], sp = DATES[spotId], r = R(s);
+    if (!def || !sp) return 'No such date.';
+    if (r.planned) return `You already have a date planned: ${dayLabel(r.planned.day)}.`;
+    const cheat = r.partner !== pid;
+    if (cheat && !(interested(s, pid) && s.people[pid].rank >= rc.secretDateRank && !r.exes.includes(pid))) return `${def.short} isn't interested in that.`;
+    if (!dateAvailable(def, sp, DAYS[d], slot) || d < s.day || (d === s.day && SLOTS.indexOf(slot) < s.slot)) return `${def.short} can't make that time.`;
+    if (shiftsAt(s, d, slot).length) return 'You\'re working then.';
+    r.planned = { pid, spot: spotId, day: d, slot, cheat };
+    addText(s, pid, fill(pick(def.romance.yesTexts || ['Yes. {spot}, {when}. It\'s a date.']), { spot: sp.name, when: `${DAYS[d].weekday} ${SLOT_NAME[slot].toLowerCase()}` }));
+    return null;
+  }
+  function cancelDate(s) {
+    const r = R(s);
+    if (!r.planned) return;
+    const pid = r.planned.pid;
+    if (r.partner === pid) r.closeness = clamp(r.closeness - rc.cancelCloseness);
+    r.planned = null;
+    addText(s, pid, (PEOPLE[pid].romance.cancelText) || 'Oh. Okay. Another time.');
+  }
+  function romanceSummary(s) {
+    const r = R(s);
+    const people = D.people.filter(def => def.romanceable).map(def => {
+      const p = s.people[def.id];
+      return {
+        id: def.id, short: def.short, met: p.met, rank: p.rank, interested: interested(s, def.id), partner: r.partner === def.id, ex: r.exes.includes(def.id),
+        canConfess: canConfess(s, def.id), canSecretDate: !!r.partner && r.partner !== def.id && interested(s, def.id) && p.rank >= rc.secretDateRank && !r.exes.includes(def.id),
+        flirts: r.flirt[def.id] || 0,
+      };
+    });
+    return { partner: r.partner, closeness: r.closeness, since: r.since, dates: r.dates, caught: r.caught, milestones: r.milestones, planned: r.planned, exes: r.exes, people, daysApart: r.partner ? s.day - r.lastSeen : 0 };
+  }
+  // Morning check on the relationship: time apart cools things down, and too cold means it ends.
+  function romanceDay(s) {
+    const r = R(s);
+    if (!r.partner) return;
+    const pid = r.partner, def = PEOPLE[pid], day = DAYS[s.day];
+    if (isBirthday(def, day)) addText(s, pid, def.romance.birthdayText || def.birthdayText);
+    const apart = s.day - r.lastSeen;
+    if (apart > rc.decayAfterDays) {
+      r.closeness = clamp(r.closeness - rc.decayPerDay);
+      if (!r.decayNoted) { r.decayNoted = true; addText(s, pid, def.romance.missText || 'I miss you. Are we okay?'); }
+    } else if (rand() < rc.sweetTextChance && def.romance.sweetTexts) addText(s, pid, pick(def.romance.sweetTexts));
+    if (r.closeness < rc.breakupBelow) {
+      endRelationship(s, 'them');
+      breakupScene(s, pid, 'them');
+      addText(s, pid, def.romance.breakupText || 'I think we both know. I\'m sorry.');
+    }
+  }
+  // End of day: a planned date that didn't happen means you stood them up.
+  function standUpCheck(s, notes) {
+    const r = R(s);
+    if (!r.planned || r.planned.day !== s.day) return;
+    const pid = r.planned.pid, def = PEOPLE[pid];
+    if (r.partner === pid) r.closeness = clamp(r.closeness - rc.standUpCloseness);
+    addAffection(s, pid, -rc.standUpAffection);
+    r.planned = null;
+    addText(s, pid, def.romance.stoodUpText || 'I waited an hour. Don\'t.');
+    notes.push(`You stood ${def.short} up.`);
+  }
+  // Date options for the current slot: the one you planned, plus holiday dates with your partner.
+  function dateOptsNow(s, day, slot) {
+    const r = R(s), out = [];
+    if (r.planned && r.planned.day === s.day && r.planned.slot === slot) {
+      const sp = DATES[r.planned.spot], def = PEOPLE[r.planned.pid];
+      out.push({ key: `date:${def.id}:${sp.id}`, kind: 'date', pid: def.id, loc: sp.loc, label: `Date: ${sp.name}`, place: LOCS[sp.loc] ? LOCS[sp.loc].name : sp.name, desc: r.planned.cheat ? `With ${def.short}. You're seeing ${PEOPLE[r.partner].short}.` : `With ${def.short}.`, cost: sp.cost || 0, fx: dateFx(def, sp, r.planned.cheat) });
+    }
+    if (r.partner) {
+      const def = PEOPLE[r.partner];
+      (D.dates || []).forEach(sp => {
+        if (sp.on && hasEvent(day, sp.on) && sp.slots.includes(slot) && !out.some(o => o.key.endsWith(':' + sp.id))) {
+          out.push({ key: `date:${def.id}:${sp.id}`, kind: 'date', pid: def.id, loc: sp.loc, label: `${sp.name} with ${def.short}`, place: LOCS[sp.loc] ? LOCS[sp.loc].name : sp.name, desc: sp.blurb || `${sp.on} with ${def.short}.`, cost: sp.cost || 0, fx: dateFx(def, sp, false) });
+        }
+      });
+    }
+    out.forEach(o => { o.locked = !!o.cost && o.cost > s.cash; o.reason = o.locked ? 'Not enough cash' : null; });
+    return out;
+  }
+  function dateFx(def, sp, cheat) {
+    const fx = [];
+    if (sp.cost) fx.push({ t: `−${money(sp.cost)}`, c: 'cost' });
+    fx.push({ t: `${def.short.toUpperCase()} ♥♥`, c: 'love' });
+    if (cheat) fx.push({ t: 'RISKY', c: 'cost' });
+    return fx;
+  }
+  function doDate(s, pid, spotId, res) {
+    const sp = DATES[spotId], r = R(s);
+    const cheat = !!(r.planned && r.planned.pid === pid && r.planned.spot === spotId && r.planned.cheat);
+    if (r.planned && r.planned.pid === pid && r.planned.spot === spotId) r.planned = null;
+    if (sp.cost) { spend(s, sp.cost, sp.name, 'dates'); res.money.push({ label: 'Spent', amount: -sp.cost }); }
+    if (sp.gains) applyGains(s, sp.gains, { slot: SLOTS[s.slot], tags: sp.tags || [] }, res);
+    const p = s.people[pid];
+    p.last = s.day; p.stalled = false;
+    s.log.kinds.social++;
+    s.pending = { type: 'date', pid, spot: spotId, cheat };
+    res.scene = { type: 'date', pid };
+    res.people.push({ pid, name: PEOPLE[pid].short, mood: 'date', delta: 0 });
   }
 
   // ── Jobs ───────────────────────────────────────────────
@@ -385,20 +687,20 @@
     const opts = [];
     const shifts = shiftsAt(s, s.day, slot);
     if (slot === 'morning' && s.overslept) {
-      return [{ key: 'oversleep', kind: 'oversleep', label: 'Sleep through the morning', place: 'Apartment 4B', desc: shifts.length ? 'You were out late, and you have a shift this morning. You\'re going to miss it.' : 'Last night took this morning with it.', fx: shifts.length ? [{ t: 'MISSES SHIFT', c: 'cost' }] : [] }];
+      return [{ key: 'oversleep', kind: 'oversleep', label: 'Sleep through the morning', place: 'Apartment 4B', loc: 'home', desc: shifts.length ? 'You were out late, and you have a shift this morning. You\'re going to miss it.' : 'Last night took this morning with it.', fx: shifts.length ? [{ t: 'MISSES SHIFT', c: 'cost' }] : [] }];
     }
     shifts.forEach(sh => {
       const p = sh.def.pay + (sh.job.raise || 0);
       const fx = [{ t: `+${money(Math.round(p * (day.federal ? cfg.holidayPay : 1)))}${sh.def.tips ? ' + TIPS' : ''}`, c: 'cash' }];
       if (day.federal) fx.push({ t: 'HOLIDAY PAY', c: 'gold' });
       if (sh.heavy) fx.push({ t: 'LOSE NEXT MORNING', c: 'cost' });
-      opts.push({ key: 'shift:' + sh.job.id, kind: 'shift', label: `Work: ${sh.def.title}`, place: sh.def.employer, desc: sh.crunch ? 'Holiday rush. Mandatory.' : sh.extra ? 'The extra shift you agreed to cover.' : 'Your scheduled shift.', fx });
+      opts.push({ key: 'shift:' + sh.job.id, kind: 'shift', label: `Work: ${sh.def.title}`, place: sh.def.employer, loc: locOf(sh.def, sh.def.employer), desc: sh.crunch ? 'Holiday rush. Mandatory.' : sh.extra ? 'The extra shift you agreed to cover.' : 'Your scheduled shift.', fx });
     });
     D.people.forEach(def => {
       const p = s.people[def.id];
       (def.moments || []).forEach(m => {
         if (m.date === day.iso && m.slot === slot && p.met && p.rank >= m.minRank && !p.momentsDone.includes(m.id)) {
-          opts.push({ key: 'moment:' + def.id + ':' + m.id, kind: 'moment', label: m.name, place: m.place, desc: 'One night only.', fx: [{ t: `${def.short.toUpperCase()} ♥♥`, c: 'love' }] });
+          opts.push({ key: 'moment:' + def.id + ':' + m.id, kind: 'moment', pid: def.id, loc: locOf(m), label: m.name, place: m.place, desc: 'One night only.', fx: [{ t: `${def.short.toUpperCase()} ♥♥`, c: 'love' }] });
         }
       });
     });
@@ -408,13 +710,13 @@
       if (!st) return;
       const fx = [{ t: `${def.short.toUpperCase()} ♥`, c: 'love' }];
       if (act.cost) fx.unshift({ t: `−${money(act.cost)}`, c: 'cost' });
-      opts.push({ key: 'invite:' + inv.pid, kind: 'invite', label: `${act.name} with ${def.short}`, place: act.place, desc: `${def.short} invited you.`, fx: fx.concat(fxFor(s, act.gains, { slot, tags: act.tags })), locked: st.locked, reason: st.reason });
+      opts.push({ key: 'invite:' + inv.pid, kind: 'invite', pid: def.id, loc: locOf(act), label: `${act.name} with ${def.short}`, place: act.place, desc: `${def.short} invited you.`, fx: fx.concat(fxFor(s, act.gains, { slot, tags: act.tags })), locked: st.locked, reason: st.reason });
     });
     if ((slot === 'morning' || slot === 'afternoon') && !day.weekend && !day.federal) {
       s.applications.forEach(id => {
         const def = JOBS[id];
         const ok = statRank(s, 'courage') >= def.interviewCourage;
-        opts.push({ key: 'interview:' + id, kind: 'interview', label: `Job interview: ${def.title}`, place: def.employer, desc: 'Get hired today if it goes well.', fx: [{ t: 'COURAGE +1', c: 'stat' }, { t: 'JOB', c: 'gold' }], locked: !ok, reason: ok ? null : `Too nervous. Needs Courage ${def.interviewCourage}` });
+        opts.push({ key: 'interview:' + id, kind: 'interview', loc: locOf(def, def.employer), label: `Job interview: ${def.title}`, place: def.employer, desc: 'Get hired today if it goes well.', fx: [{ t: 'COURAGE +1', c: 'stat' }, { t: 'JOB', c: 'gold' }], locked: !ok, reason: ok ? null : `Too nervous. Needs Courage ${def.interviewCourage}` });
       });
     }
     D.events.forEach(ev => {
@@ -429,7 +731,7 @@
       if (ev.group && D.people.some(p => s.people[p.id].met)) fx.push({ t: 'EVERYONE ♥', c: 'love' });
       const comps = ev.invite ? companionsFor(s, day, slot) : [];
       if (comps.length) fx.push({ t: '+ FRIEND', c: 'love' });
-      opts.push({ key: 'event:' + ev.id, kind: 'event', label: ev.name, place: ev.place, desc: day.events.map(e => e.name).find(n => n === ev.on), fx, locked, reason: locked ? 'Not enough cash' : null, companions: comps });
+      opts.push({ key: 'event:' + ev.id, kind: 'event', loc: locOf(ev), label: ev.name, place: ev.place, desc: day.events.map(e => e.name).find(n => n === ev.on), fx, locked, reason: locked ? 'Not enough cash' : null, companions: comps });
     });
     D.people.forEach(def => {
       const sp = spotAt(def, day, slot);
@@ -441,11 +743,11 @@
       fx.push(...fxFor(s, sp.gains, { slot, tags: [] }));
       if (!p.met) {
         fx.push({ t: 'NEW FACE', c: 'gold' });
-        opts.push({ key: 'meet:' + def.id, kind: 'meet', label: `Go to ${sp.place}`, place: sp.place, desc: def.meetTeaser, fx, locked, reason: locked ? 'Not enough cash' : null });
+        opts.push({ key: 'meet:' + def.id, kind: 'meet', pid: def.id, loc: locOf(sp), label: `Go to ${sp.place}`, place: sp.place, desc: def.meetTeaser, fx, locked, reason: locked ? 'Not enough cash' : null });
       } else {
         const ready = canRankUp(s, def.id) || (p.pts + cfg.hangoutPoints >= thr(p.rank + 1) && canRankUpIf(s, def.id));
         fx.push({ t: ready ? `${def.short.toUpperCase()} ♥ RANK UP` : `${def.short.toUpperCase()} ♥`, c: 'love' });
-        opts.push({ key: 'hangout:' + def.id, kind: 'hangout', label: `Hang out with ${def.short}`, place: sp.place, desc: `Rank ${p.rank} · ${def.title}`, fx, locked, reason: locked ? 'Not enough cash' : null, ready });
+        opts.push({ key: 'hangout:' + def.id, kind: 'hangout', pid: def.id, loc: locOf(sp), label: `Hang out with ${def.short}`, place: sp.place, partner: s.romance.partner === def.id, desc: `Rank ${p.rank} · ${def.title}`, fx, locked, reason: locked ? 'Not enough cash' : null, ready });
       }
     });
     D.activities.forEach(act => {
@@ -459,10 +761,11 @@
       if (act.heavy) fx.push({ t: 'LOSE NEXT MORNING', c: 'cost' });
       const comps = act.invite ? companionsFor(s, day, slot) : [];
       if (comps.length && !st.locked) fx.push({ t: '+ FRIEND', c: 'love' });
-      opts.push({ key: 'act:' + act.id, kind: act.scroll ? 'scroll' : 'activity', cat: act.cat, label: act.name, place: act.place, desc: '', fx, locked: st.locked, reason: st.reason, companions: comps });
+      opts.push({ key: 'act:' + act.id, kind: act.scroll ? 'scroll' : 'activity', cat: act.cat, loc: locOf(act), label: act.name, place: act.place, desc: '', fx, locked: st.locked, reason: st.reason, companions: comps });
     });
+    opts.push(...dateOptsNow(s, day, slot));
     if (shifts.length) opts.forEach(o => { if (o.kind !== 'shift') o.fx = [{ t: 'CALL OUT', c: 'cost' }].concat(o.fx); });
-    const order = { shift: 0, moment: 1, invite: 2, interview: 3, event: 4, meet: 5, hangout: 6, activity: 7, scroll: 9 };
+    const order = { shift: 0, date: 1, moment: 1, invite: 2, interview: 3, event: 4, meet: 5, hangout: 6, activity: 7, scroll: 9 };
     const catOrder = { stat: 0, money: 1, other: 2 };
     return opts.map((o, i) => ({ o, i })).sort((a, b) => (!!a.o.locked - !!b.o.locked) || (order[a.o.kind] - order[b.o.kind]) || ((catOrder[a.o.cat] || 0) - (catOrder[b.o.cat] || 0)) || (a.i - b.i)).map(x => x.o);
   }
@@ -561,6 +864,8 @@
       s.log.kinds.social++;
       if (kind === 'meet') startIntro(s, id, res);
       else spendTime(s, id, cfg.hangoutPoints, res, 'hangout');
+    } else if (kind === 'date') {
+      doDate(s, id, sub, res);
     } else if (kind === 'moment') {
       const def = PEOPLE[id], m = def.moments.find(x => x.id === sub);
       const p = s.people[id];
@@ -622,6 +927,7 @@
       const p = s.people[def.id];
       if (m.date === day.iso && p.met && p.rank >= m.minRank && !p.momentsDone.includes(m.id)) s.log.missed.push({ day: s.day, pid: def.id, name: m.name });
     }));
+    standUpCheck(s, notes);
     s.invites = s.invites.filter(i => i.day > s.day);
     s.offers = s.offers.filter(o => o.day > s.day);
     s.day++; s.slot = 0; s.today = {};
@@ -665,6 +971,7 @@
       if (day.wd === 1 && p.rank >= 2 && !p.stalled && rand() < cfg.weeklyInviteChance) createInvite(s, def);
     });
     s.jobs.forEach(j => { if (rand() < cfg.shiftOfferChance) createOffer(s, j); });
+    if (s.romance) romanceDay(s);
   }
 
   function createInvite(s, def) {
@@ -724,6 +1031,8 @@
     shiftsAt(s, d, slot).forEach(sh => items.push({ t: sh.def.employer, c: 'shift' }));
     s.invites.filter(i => i.day === d && i.slot === slot).forEach(i => items.push({ t: `${PEOPLE[i.pid].short}: ${ACTS[i.act].name}`, c: 'invite' }));
     D.people.forEach(def => (def.moments || []).forEach(m => { if (m.date === day.iso && m.slot === slot && s.people[def.id].met && s.people[def.id].rank >= m.minRank) items.push({ t: m.name, c: 'moment' }); }));
+    const pl = s.romance && s.romance.planned;
+    if (pl && pl.day === d && pl.slot === slot) items.push({ t: `Date: ${PEOPLE[pl.pid].short}`, c: 'moment' });
     D.events.forEach(ev => { if (hasEvent(day, ev.on) && ev.slots.includes(slot)) items.push({ t: ev.name, c: 'event' }); });
     D.people.forEach(def => { if (s.people[def.id].met && spotAt(def, day, slot)) items.push({ t: def.short, c: 'person' }); });
     return items;
@@ -766,11 +1075,24 @@
     return {
       ended: s.ended, name: s.name, daysPlayed: Math.min(s.day, DAYS.length), cash: s.cash, earned: s.log.earned, spent: s.log.spent, spentBy: s.log.spentBy,
       stats: STAT_IDS.map(id => statInfo(s, id)), people, best: people[0] || null,
-      endings: D.people.filter(def => s.people[def.id].rank >= 10).map(def => def.ending),
+      endings: D.people.filter(def => s.people[def.id].rank >= 10 || s.romance.partner === def.id).map(def => (s.romance.partner === def.id && def.romance && def.romance.ending ? def.romance.ending : def.ending)),
+      romance: reviewRomance(s),
       kinds: k, topActivities: counts, events: s.log.events, moments: s.log.moments, missed: s.log.missed, tempted: s.log.tempted,
       jobsHeld: s.log.jobsHeld.map(id => JOBS[id].employer), fired: s.log.firedFrom.map(id => JOBS[id].employer), shifts: s.log.shifts, gifts: s.log.gifts,
       verdict: s.ended === 'evicted' ? 'The year ended early, with a notice on the door. Money was the wall you hit.' : verdicts[top],
     };
+  }
+
+  function reviewRomance(s) {
+    const r = s.romance;
+    const lastDay = Math.min(s.day, DAYS.length - 1);
+    const history = r.history.map(h => ({ pid: h.pid, name: PEOPLE[h.pid].short, color: PEOPLE[h.pid].color, from: h.from, to: h.to, days: (h.to === null ? lastDay : h.to) - h.from, ended: h.ended || null }));
+    const partner = r.partner ? { pid: r.partner, name: PEOPLE[r.partner].name, short: PEOPLE[r.partner].short, color: PEOPLE[r.partner].color, closeness: r.closeness, dates: r.dates, milestones: r.milestones, days: lastDay - r.since } : null;
+    let line;
+    if (partner) line = `You ended the year with ${partner.short}. ${partner.days} days together, ${partner.dates} date${partner.dates === 1 ? '' : 's'}.`;
+    else if (history.length) line = `You loved and lost. ${history.map(h => h.name).join(', then ')}. It still counts.`;
+    else line = 'Single by choice. Or by schedule. Either way, the year was yours.';
+    return { partner, history, line, dates: s.log.dates || 0 };
   }
 
   LS.engine = {
@@ -778,6 +1100,8 @@
     money, fill, dayLabel, bonusRulesFor, contactName,
     newGame, options, choose, resolveScene, statRank, statInfo, shiftsAt, applyJob, quitJob, requestDayOff, answerOffer,
     upcomingBills, slotPlan, peopleSummary, jobListings, review, canRankUp,
-    sceneFor: (pid, rank) => PEOPLE[pid].scenes[rank],
+    LOCS, DATES, GENDERS, locOf, upgrade, setGender, sceneFor, pendingScene, interested, canConfess, confess, breakUp,
+    dateOptions, planDate, cancelDate, romanceSummary,
+    popScene: s => (s.queue && s.queue.length ? s.queue.shift() : null),
   };
 })();
