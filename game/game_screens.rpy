@@ -262,8 +262,10 @@ screen city_map():
         $ ppl = ls_pin_people(lst)
         $ px, py = ls_pin_xy(l)
         $ on = l['id'] == sel
-        # Pins near the side card put their label on the left.
+        # Pins near the side card put their labels on the left.
         $ flip = px > 1100
+        $ edge = px > 1240
+        $ al = 1.0 if edge else 0.5
         $ marks = ('♥' if any(o['kind'] == 'date' for o in lst) else '') + ('$' if any(o['kind'] == 'shift' for o in lst) else '') + ('★' if any(o['kind'] in LS_SPECIAL and not o.get('locked') for o in lst) else '')
         if on:
             add "gui/d/glow.png" xpos px ypos py xanchor 0.5 yanchor 0.5 blend "add"
@@ -278,48 +280,64 @@ screen city_map():
                 ypos py - 28
                 yanchor 1.0
                 substitute False
+        # The name sits above the pin, over its own building (pins mark the front of each block).
+        if not on:
+            button:
+                xpos (px + 19 if edge else px)
+                xanchor (1.0 if edge else 0.5)
+                ypos py - 12
+                yanchor 1.0
+                padding (8, 3)
+                background Solid("#0e0816b0")
+                hover_background Solid("#2a1238d0")
+                action SetScreenVariable('sel', l['id'])
+                text ls_cap(l['name']):
+                    style "ls_mono"
+                    size 14
+                    xalign al
+                    xmaximum 150
+                    text_align al
+                    color ((LS_SUN if l['id'] == work_loc else LS_PAPER) if lst else "#fff4e670")
+                    hover_color LS_HOT
+                    outlines [(2, "#0e0816c0", 0, 1)]
+                    substitute False
         button:
-            xpos (px + 19 if flip else px - 19)
-            xanchor (1.0 if flip else 0.0)
-            ypos py
-            yanchor 0.5
-            # A taller hit area than the pin and label, so nearby places are easier to tell apart.
-            padding (6, 10)
+            # The pin sits at the map point, with who's there stacked underneath.
+            # Right by the side card, the stack hangs left of the pin instead.
+            xpos (px + 19 if edge else px)
+            xanchor (1.0 if edge else 0.5)
+            ypos py - 19
+            padding (6, 6)
             background None
             # Hovering only highlights. A click picks the place; clicking it again (or GO) goes there.
             action (Return(('loc', l['id'])) if (on and lst) else SetScreenVariable('sel', l['id']))
-            hbox:
-                spacing 10
-                box_reverse flip
+            vbox:
+                spacing 4
+                xalign al
                 fixed:
                     xysize (26, 26)
-                    yalign 0.5
+                    xalign al
                     if on:
                         add "gui/d/pin_on.png" align (0.5, 0.5)
                     elif lst:
                         add "gui/d/pin.png" align (0.5, 0.5)
                     else:
                         add "gui/d/pin_dim.png" align (0.5, 0.5)
-                if not on:
-                    text ls_cap(l['name']):
-                        style "ls_mono"
-                        size 15
-                        yalign 0.5
-                        color ((LS_SUN if l['id'] == work_loc else LS_PAPER) if lst else "#fff4e670")
-                        hover_color LS_HOT
-                        outlines [(2, "#0e081690", 0, 1)]
-                        substitute False
-                if marks:
-                    text marks style "ls_mono" size 16 color LS_SUN yalign 0.5 outlines [(3, "#0e0816a0", 0, 1)] kerning 2
-                for pid in ppl[:3]:
-                    if gs['people'][pid]['met']:
-                        add ls_round_face(pid, 32) yalign 0.5
-                    else:
-                        fixed:
-                            xysize (32, 32)
-                            yalign 0.5
-                            add Transform("gui/d/face_mask.png", xysize=(32, 32), matrixcolor=TintMatrix("#2b1f3a"))
-                            text "?" style "ls_mono" size 16 color LS_PAPER align (0.5, 0.5) kerning 0
+                if marks or ppl:
+                    hbox:
+                        spacing 6
+                        xalign al
+                        if marks:
+                            text marks style "ls_mono" size 16 color LS_SUN yalign 0.5 outlines [(3, "#0e0816a0", 0, 1)] kerning 2
+                        for pid in ppl[:3]:
+                            if gs['people'][pid]['met']:
+                                add ls_round_face(pid, 28) yalign 0.5
+                            else:
+                                fixed:
+                                    xysize (28, 28)
+                                    yalign 0.5
+                                    add Transform("gui/d/face_mask.png", xysize=(28, 28), matrixcolor=TintMatrix("#2b1f3a"))
+                                    text "?" style "ls_mono" size 14 color LS_PAPER align (0.5, 0.5) kerning 0
     # The side card: the selected place, what's on there, and what's on right now.
     $ l = E.LOCS[sel]
     $ lst = at.get(sel, [])

@@ -30,6 +30,7 @@ Each placeholder background shows the exact file it's waiting for in its top-rig
 | Community Garden | `garden-day.webp`, `garden-evening.webp`, `garden-night.webp` | Raised beds, a tool shed, and plot 14 with the strange purple tomatoes. |
 | Eastside Library | `library-day.webp`, `library-evening.webp`, `library-night.webp` | A radiator that ticks, a window table, a lot of quiet. |
 | Harbor College | `college-day.webp`, `college-evening.webp`, `college-night.webp` | Brick buildings, a quad, and night classes for people with day jobs. |
+| Harbor University | `university-day.webp`, `university-evening.webp`, `university-night.webp` | A domed hall, a lawn nobody is allowed on, and lectures anyone can walk into. |
 | Ironside Gym | `gym-day.webp`, `gym-evening.webp`, `gym-night.webp` | Chalk, clanking plates, and a guy in a knee brace coaching strangers. |
 | Dellwood Courts | `dellwood-day.webp`, `dellwood-evening.webp`, `dellwood-night.webp` | Outdoor courts, a public pool, a rec center, and a bouldering gym. |
 | Hollins Park | `park-day.webp`, `park-evening.webp`, `park-night.webp` | A fountain, a pond, a rink in winter, cherry trees in spring. |
@@ -107,7 +108,7 @@ To add a CG anywhere else, put `$ ls_cg('some-id')` in a scene in `game/story/` 
 
 ## The city map: optional
 
-`game/images/map/city-day.webp`, `city-evening.webp`, `city-night.webp`, or a single `city.webp`. The location pins sit on top at the positions in `game/lifesim/data/locations.py` (`x` and `y`, in percent of the map's width and height), so an illustrated map should either follow the placeholder's layout or have those numbers adjusted to match it.
+`game/images/map/city-day.webp`, `city-evening.webp`, `city-night.webp`, or a single `city.webp`, 1300×940. The current ones are drawn by `tools/make_map.py`: a night city from above at an angle, a landmark building on each place's block. Rerun it after changing the layout, with `--pins` to print the pin positions for `game/lifesim/data/locations.py` (`x` and `y`, in percent of the map's width and height). Hand-drawn art can replace them; move the pins to match.
 
 ## Free and cheap sources
 
