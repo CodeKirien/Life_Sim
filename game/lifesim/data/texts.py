@@ -73,6 +73,11 @@ TEXTS = {
     },
     'dayOffOk': {'from': 'jobs', 'body': '{boss}: Sure, take {date} off.'},
     'shiftOffer': {'from': 'jobs', 'body': '{who}: Hey, any chance you could cover a {slot} shift on {date}? Pays {pay}.'},
+    # Your answer to a shift offer, then theirs (which comes in after the typing dots).
+    'offerYesMe': {'from': 'jobs', 'body': 'Sure, I can take it.'},
+    'offerYes': {'from': 'jobs', 'body': '{who}: Lifesaver. Thank you! It\'s on your schedule.'},
+    'offerNoMe': {'from': 'jobs', 'body': 'Sorry, I can\'t that day.'},
+    'offerNo': {'from': 'jobs', 'body': '{who}: No worries, I\'ll ask around.'},
     'crunch': {
         'from': 'jobs',
         'body': '{boss}: Holiday rush. Extra mandatory shifts are on the schedule. Check your planner.',

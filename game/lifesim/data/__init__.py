@@ -8,7 +8,7 @@ from lifesim.data.events import EVENTS as events
 from lifesim.data.texts import TEXTS as texts
 from lifesim.data.locations import LOCATIONS as locations
 from lifesim.data.dates import DATES as dates
-from lifesim.data.people import rosa, theo, nia, marcus, june, kai, elena, jordan
+from lifesim.data.people import rosa, theo, nia, marcus, kai, elena, jordan
 
 # The order here is the order people appear in on the phone and in the review.
-people = [rosa.PERSON, theo.PERSON, nia.PERSON, marcus.PERSON, june.PERSON, kai.PERSON, elena.PERSON, jordan.PERSON]
+people = [rosa.PERSON, theo.PERSON, nia.PERSON, marcus.PERSON, kai.PERSON, elena.PERSON, jordan.PERSON]

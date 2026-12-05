@@ -20,7 +20,7 @@ CONFIG = {
     'strikeDecayDays': 30,
     'daysOffPerMonth': 2,
     'daysOffNotice': 3,
-    'statThresholds': [0, 50, 150, 300, 500],
+    'statThresholds': [10, 30, 60, 100, 150],
     'phoneTemptation': [0.3, 0.2, 0.12, 0.05, 0],
     'affectionThresholds': [0, 0, 15, 35, 60, 95, 135, 185, 245, 315, 400],
     'hangoutPoints': 3,

@@ -279,14 +279,15 @@ screen city_map():
                 yanchor 1.0
                 substitute False
         button:
-            xpos (px + 13 if flip else px - 13)
+            xpos (px + 19 if flip else px - 19)
             xanchor (1.0 if flip else 0.0)
             ypos py
             yanchor 0.5
-            padding (0, 0)
+            # A taller hit area than the pin and label, so nearby places are easier to tell apart.
+            padding (6, 10)
             background None
-            hovered SetScreenVariable('sel', l['id'])
-            action (Return(('loc', l['id'])) if lst else SetScreenVariable('sel', l['id']))
+            # Hovering only highlights. A click picks the place; clicking it again (or GO) goes there.
+            action (Return(('loc', l['id'])) if (on and lst) else SetScreenVariable('sel', l['id']))
             hbox:
                 spacing 10
                 box_reverse flip
@@ -368,7 +369,6 @@ screen city_map():
                     for o in plans[:5]:
                         textbutton ls_q(ls_kind_mark(o) + o['label'] + "  ·  " + E.LOCS[o['loc']]['name']):
                             action Return(('loc', o['loc']))
-                            hovered SetScreenVariable('sel', o['loc'])
                             text_style "ls_text"
                             text_size 19
                             text_color (LS_FAINT if o.get('locked') else LS_PAPER)

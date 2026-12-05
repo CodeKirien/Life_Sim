@@ -76,14 +76,28 @@ init -5 python:
         return [t for t in gs['texts'] if t['from'] == frm]
 
     def ls_open_thread(frm):
-        """Open a chat. Unread texts come in one at a time, each after the typing dots."""
+        """Open a chat. Everything already sent is there: you've seen the notification and the preview."""
         global ls_phone_thread, ls_phone_reveal, ls_phone_t0
         th = ls_thread_texts(frm)
         ls_phone_thread = frm
-        ls_phone_reveal = next((i for i, t in enumerate(th) if not t['read']), len(th))
+        ls_phone_reveal = len(th)
         ls_phone_t0 = _ls_time.time()
         for t in th:
             t['read'] = True
+
+    def ls_answer_offer(offer_id, accept):
+        """Reply to a shift offer. Your answer shows at once; theirs comes in after the typing dots."""
+        global ls_phone_reveal, ls_phone_t0
+        before = len(ls_thread_texts(ls_phone_thread)) if ls_phone_thread else 0
+        ls_phone_act(E.answer_offer, offer_id, accept, ok='')
+        if ls_phone_thread:
+            th = ls_thread_texts(ls_phone_thread)
+            new = th[before:]
+            for t in new:
+                t['read'] = True
+            ls_phone_reveal = before + len([t for t in new if t.get('me')])
+            ls_phone_t0 = _ls_time.time()
+            renpy.restart_interaction()
 
     def ls_phone_tick():
         global ls_phone_reveal, ls_phone_t0
@@ -580,6 +594,24 @@ screen phone_thread(ch):
 
 screen lsp_bubble(t):
     style_prefix "lsp"
+    if t.get('me'):
+        # Yours: on the right, no avatar.
+        vbox:
+            xfill True
+            spacing 3
+            frame:
+                xalign 1.0
+                xoffset -14
+                background LSP.frame("bubble_me")
+                padding LSP.pad_me
+                xmaximum 340
+                text ls_q(t['body']) size 18 color LSP.c['text_me'] line_spacing LSP.line_spacing substitute False
+            text (E.SLOT_NAME[E.SLOTS[min(t['slot'], 3)]] if t['day'] == gs['day'] else ls_short_day(t['day'])) style "lsp_sub" size 13 color LSP_TIME xalign 1.0 xoffset -22
+    else:
+      use lsp_bubble_them(t)
+
+screen lsp_bubble_them(t):
+    style_prefix "lsp"
     hbox:
         spacing 8
         add ls_pavatar(t['from'], 36) yalign 1.0 yoffset -20
@@ -597,8 +629,8 @@ screen lsp_bubble(t):
                     hbox:
                         spacing 8
                         xoffset 6
-                        use lsp_btn("Accept", Function(ls_phone_act, E.answer_offer, t['action']['offer'], True, ok='Shift accepted.'), primary=True)
-                        use lsp_btn("Decline", Function(ls_phone_act, E.answer_offer, t['action']['offer'], False, ok='Declined.'))
+                        use lsp_btn("Accept", Function(ls_answer_offer, t['action']['offer'], True), primary=True)
+                        use lsp_btn("Decline", Function(ls_answer_offer, t['action']['offer'], False))
                 else:
                     text "EXPIRED" style "lsp_cap" color LSP_TIME xoffset 10
             text (E.SLOT_NAME[E.SLOTS[min(t['slot'], 3)]] if t['day'] == gs['day'] else ls_short_day(t['day'])) style "lsp_sub" size 13 color LSP_TIME xoffset 8
@@ -608,32 +640,77 @@ screen lsp_bubble(t):
 
 screen phone_bank():
     style_prefix "lsp"
-    use ls_pcard(None):
-        text "BALANCE" style "lsp_cap"
-        text E.money(gs['cash']) style "lsp_b" size 50 color (LSP_BAD if gs['cash'] < 0 else LSP_CASH)
+    $ month = E.DAYS[gs['day']]['month']
+    $ this_month = [l for l in gs['ledger'] if E.DAYS[l['day']]['month'] == month]
+    $ dep = sum(l['amount'] for l in this_month if l['amount'] > 0)
+    $ wd = -sum(l['amount'] for l in this_month if l['amount'] < 0)
+    # The account.
+    use ls_pcard(LSP_CASH):
+        text "HARBOR CITY CREDIT UNION" style "lsp_cap"
+        hbox:
+            xfill True
+            text "Everyday Checking" style "lsp_b" size 18
+            text "••4821" style "lsp_sub" size 15 xalign 1.0 yalign 0.5
+        null height 6
+        text "Available balance" style "lsp_sub" size 14
+        text E.money(gs['cash']) style "lsp_b" size 46 color (LSP_BAD if gs['cash'] < 0 else LSP_FG)
         if gs['missedRents']:
-            text ("Rent missed %d× in a row. %d means eviction." % (gs['missedRents'], LD.config['evictAfterMissedRents'])) style "lsp_b" size 16 color LSP_BAD
-    use ls_h4("Coming up · 31 days")
-    vbox:
-        xfill True
-        spacing 8
-        for b in E.upcoming_bills(gs):
-            use lsp_row(b['label'], '−' + E.money(b['amount']), LSP_FG, E.day_label(b['day']))
-    use ls_h4("This year")
-    vbox:
-        xfill True
-        spacing 8
-        use lsp_row('Earned', E.money(gs['log']['earned']), LSP_CASH)
-        for c, v in gs['log']['spentBy'].items():
-            use lsp_row('Spent on %s' % c, '−' + E.money(v))
-    use ls_h4("Recent")
+            text ("Rent missed %d× in a row. %d means eviction." % (gs['missedRents'], LD.config['evictAfterMissedRents'])) style "lsp_b" size 15 color LSP_BAD
+        null height 6
+        add Solid(LSP_DIV) xsize 1.0 ysize 1
+        null height 4
+        hbox:
+            xfill True
+            vbox:
+                text ("Deposits · " + E.MONTHS[month][:3]) style "lsp_sub" size 13
+                text ("+" + E.money(dep)) style "lsp_b" size 17 color LSP_GOOD
+            vbox:
+                xalign 1.0
+                text ("Withdrawals · " + E.MONTHS[month][:3]) style "lsp_sub" size 13 xalign 1.0
+                text ("−" + E.money(wd)) style "lsp_b" size 17 xalign 1.0
+    # Bills that come out on their own in the next two weeks.
+    $ sched = [b for b in E.upcoming_bills(gs) if b['day'] < gs['day'] + 14]
+    if sched:
+        use ls_h4("Scheduled payments")
+        vbox:
+            xfill True
+            spacing 8
+            for b in sched:
+                use lsp_row(b['label'], '−' + E.money(b['amount']), LSP_FG, E.day_label(b['day']) + " · autopay")
+    # Transactions, newest first, under a header per day, each with the balance after it.
+    use ls_h4("Transactions")
     if not gs['ledger']:
-        text "Nothing yet." style "lsp_sub"
+        text "No transactions yet." style "lsp_sub"
     vbox:
         xfill True
         spacing 8
+        $ bal = gs['cash']
+        $ last_day = None
         for l in gs['ledger'][:40]:
-            use lsp_row(l['label'], ('' if l['amount'] < 0 else '+') + E.money(l['amount']), LSP_BAD if l['amount'] < 0 else LSP_GOOD, E.day_label(l['day']))
+            if l['day'] != last_day:
+                $ last_day = l['day']
+                text ls_q(E.day_label(l['day'])).upper() style "lsp_cap" color LSP_TIME size 12 substitute False
+            use lsp_txn(l, bal)
+            $ bal -= l['amount']
+    null height 6
+    text ("This year: +%s in · −%s out" % (E.money(gs['log']['earned']), E.money(gs['log']['spent']))) style "lsp_sub" size 13 xalign 0.5
+
+
+# One line of the account: what it was, how it went through, the amount, and the balance after it.
+screen lsp_txn(l, bal):
+    style_prefix "lsp"
+    $ kind = "Deposit" if l['amount'] > 0 else ("Autopay" if l.get('cat') in ('rent', 'bills', 'groceries') else "Debit card")
+    hbox:
+        xfill True
+        vbox:
+            xmaximum 280
+            text ls_q(l['label']) size 16 substitute False
+            text kind style "lsp_sub" size 13
+        vbox:
+            xalign 1.0
+            text (('+' if l['amount'] > 0 else '−') + E.money(abs(l['amount']))) style "lsp_b" size 16 color (LSP_GOOD if l['amount'] > 0 else LSP_FG) xalign 1.0
+            text ("Bal " + E.money(bal)) style "lsp_sub" size 12 xalign 1.0
+    add Solid(LSP_DIV) xsize 1.0 ysize 1
 
 
 # ── Jobs ──
@@ -812,7 +889,7 @@ screen phone_stats():
             hbox:
                 xfill True
                 text st['name'] style "lsp_b" size 20 color LSP_HEAD
-                text ("Rank %d · %s" % (st['rank'], st['title'])) style "lsp_b" size 14 color LSP_ACCENT xalign 1.0 yalign 0.5
+                text (("Rank %d · %s" % (st['rank'], st['title'])) if st['rank'] else "") style "lsp_b" size 14 color LSP_ACCENT xalign 1.0 yalign 0.5
             fixed:
                 xysize (LSP_W - 40, 6)
                 add Transform(LSP.frame("badge"), xysize=(LSP_W - 40, 6), alpha=0.18)

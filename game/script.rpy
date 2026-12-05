@@ -13,6 +13,13 @@ init -10 python:
 
     E.set_rng(renpy.random.random)
 
+    def ls_after_load():
+        """Bring an older save up to date (new fields, people taken out of the game)."""
+        if getattr(store, 'gs', None):
+            E.upgrade(store.gs)
+
+    config.after_load_callbacks.append(ls_after_load)
+
     def ls_person(pid):
         return E.PEOPLE[pid]
 

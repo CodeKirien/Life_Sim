@@ -9,7 +9,7 @@ How the design doc's open questions were answered for this first version. Every 
 - **Art:** drawn placeholders now. Real art drops into fixed file slots later with no code changes (see `ART_LIST.md`).
 - **Rating:** mature but not explicit. Kisses on screen, nights together fade to black, and the next scene is the morning after.
 - **Romance:** the player picks a gender. Each love interest is into certain genders. Everyone stays a possible friend. One partner at a time, with real consequences: jealousy and breakups.
-- **Scope:** the full first version, with all systems, plus three new love interests (Kai, Elena, Jordan). Eight people, each with Rank 1–10 arcs.
+- **Scope:** the full first version, with all systems, plus three new love interests (Kai, Elena, Jordan). Eight people at first, each with Rank 1–10 arcs (seven since June was taken out).
 - **Player character:** new in town. The player arrives the night before Day 1 with one month of rent and no job or friends. They choose their own name.
 - **Routines:** every slot is picked by hand. There's no auto-play.
 - **Version 3: Ren'Py.** The browser version is replaced by a Ren'Py 8 project that builds for Windows, Mac, Linux, the web and Android. Dialogue is native Ren'Py script (`game/story/`). The rules stayed in plain Python (`game/lifesim/`), ported line by line from the JavaScript engine, and the simulator gives the same results as before.
@@ -66,7 +66,7 @@ If rent can't be covered, the game charges a $75 late fee and you go into debt. 
 
 ### Stats
 
-Five ranks per stat. Points needed: 0 / 50 / 150 / 300 / 500.
+Five ranks per stat, at 10 / 30 / 60 / 100 / 150 points. Under 10 there's no rank (shown blank). An activity gives 1–3 points per stat, before bonus days.
 
 In simulated years, a balanced player maxes 2–3 stats and gets the rest to Rank 3–4. Bonus days:
 
@@ -101,7 +101,7 @@ Total points needed for each rank: 0 / 15 / 35 / 60 / 95 / 135 / 185 / 245 / 315
 
 In simulated years, a balanced player gets 1–2 people near the top. A player who spends most of their free time on people maxes about three.
 
-### The eight people
+### The people
 
 | Person | Stat | Wants | Spots |
 | --- | --- | --- | --- |
@@ -109,7 +109,6 @@ In simulated years, a balanced player gets 1–2 people near the top. A player w
 | Theo Park, neighbor in 4A | Courage | support, never pressure | rooftop Sun–Wed late, open mic Thu, records night Fri |
 | Nia Okafor, PhD candidate (and the landlord's daughter) | Knowledge | wit early, then challenge from Rank 4, then support at Rank 8 | library weekday afternoons, dumplings Wed, laundromat Sun |
 | Marcus Bell, gym regular and single dad | Fitness | jokes early, then being called out, then support at Rank 8 | gym Mon/Wed/Fri mornings, open gym Tue/Thu evenings, courts Sat |
-| June Whitaker, retired botanist in 2B | Creativity | patience early, then honesty about her memory from Rank 6 | garden Mon/Wed/Sat mornings, tea Tue/Thu afternoons; never evenings |
 | Kai Moreno, bartender at The Lantern | Charm | fun early, then patience about his past (don't pry), then honesty | Lantern Tue/Wed/Sun late, Gull Point Sun afternoons (Night Market in winter); your coworker if you tend bar |
 | Elena Voss, ER night nurse | Courage | dark humor and nerve, never pity; sitting with her in the hard moments | Starlite Diner Thu–Sat late, Hollins Park Sun afternoons, river path Thu mornings |
 | Jordan Hale, street photographer (they/them) | Creativity | curiosity, noticing small things, honesty about their work | Old Harbor Wed/Sat/Sun afternoons, Night Market Fri evenings, river path Tue mornings |
@@ -125,14 +124,13 @@ In simulated years, a balanced player gets 1–2 people near the top. A player w
 
 ## Characters and sprites
 
-- June stays friend-only: she's 74, and nobody else in the cast is close to her age (settled December 2026).
+- June was taken out of the game (December 2026). Friendsgiving and the Christmas Eve gathering moved to the player's apartment, and Apartment 2B came off the map. Old saves drop her when loaded.
 - Matthew is getting sprites first; the cast gets fitted to them afterwards (looks, ages, and, if a sprite calls for it, gender, pronouns and who they're into). Nothing about appearance is fixed in the scripts yet, so that's cheap. A gender change means rewording that person's pronouns in game/story/ and other people's lines about them.
 - The sprites came in (December 2026) and the cast was fitted to them. Who got which pack, and why:
   - Kai is a woman now, from the NekoPix "Gothic Girl" pack: a bartender at a bar with a stage suits that look, and the pack's tan skin and Latina read keep Kai Moreno's Miami family. Her lines, bio and ending were reworded to she/her, and her sister Mari now calls her "my sister". She's still into men and nonbinary people, so every player still has at least four possible partners.
   - Nia keeps everything: the spr4 pack is a Black woman with big natural curls, which already fit Nia Okafor.
   - Rosa (spr2), Jordan (spr3) and Elena (Maihi) keep their names, genders and stories. Elena's ER career is six years instead of eleven, so it fits a woman in her late 20s.
   - Theo and Marcus use the only two grown men in the packs, Haru and Ryo from Slice of Life. Marcus is no longer "a big guy": he's lean, wears glasses, and still has the knee brace, the bus depot and Kiara.
-  - June stays on her placeholder: nobody in the packs is near 74.
   - Left out: KURO (non-commercial only), the SCHOOL series (they're in school uniforms, and this cast is adults), and the spare spr1, summer, Nina, Sora, Mira and Kaede sprites.
   - All seven are framed the same way (waist-up, faces the same size), so people don't change size from scene to scene. The busts (Theo, Marcus) reach the bottom of the frame and fade out at the sides, where the dialogue box mostly covers them.
 
@@ -151,7 +149,6 @@ The player is a woman, a man or nonbinary, chosen with their name. Every choice 
 | Kai | men, nonbinary people |
 | Elena | women, nonbinary people |
 | Jordan | everyone |
-| June | nobody: friend only |
 
 Edit `interestedIn` in a person's file to change this.
 

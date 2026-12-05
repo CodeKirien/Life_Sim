@@ -25,7 +25,6 @@ Each placeholder background shows the exact file it's waiting for in its top-rig
 | --- | --- | --- |
 | Apartment 4B | `home-day.webp`, `home-evening.webp`, `home-night.webp` | Small, faces the river, still smells like someone else's candles. |
 | The Rooftop | `rooftop-day.webp`, `rooftop-evening.webp`, `rooftop-night.webp` | A sticky door, a bucket to sit on, and the whole skyline. |
-| Apartment 2B | `apt2b-day.webp`, `apt2b-evening.webp`, `apt2b-night.webp` | June's place. Plants everywhere and a kettle always on. |
 | Juniper Café | `cafe-day.webp`, `cafe-evening.webp`, `cafe-night.webp` | Brick walls, mismatched mugs, the best cinnamon rolls on the block. |
 | Larkspur Square | `larkspur-day.webp`, `larkspur-evening.webp`, `larkspur-night.webp` | Market stalls on weekends, little shops all week, a laundromat that never closes. |
 | Community Garden | `garden-day.webp`, `garden-evening.webp`, `garden-night.webp` | Raised beds, a tool shed, and plot 14 with the strange purple tomatoes. |
@@ -44,9 +43,9 @@ Each placeholder background shows the exact file it's waiting for in its top-rig
 | Starlite Diner | `diner-day.webp`, `diner-evening.webp`, `diner-night.webp` | Open 24 hours. Chrome, neon, pie, and night-shift workers. |
 | Downtown | `downtown-day.webp`, `downtown-evening.webp`, `downtown-night.webp` | Office towers, a mall, a big grocery store, and the civic center. |
 
-## Character sprites: 8 people × 6 expressions (48 files)
+## Character sprites: 7 people × 6 expressions (42 files)
 
-Each folder holds `neutral`, `happy`, `sad`, `angry`, `surprised` and `blush`, as `.webp` or `.png` (the game checks `.webp` first). Seven of the eight are done (December 2026), fitted from the sprite packs in the Life Sim Drive folder. Only June is still on her placeholder: none of the packs has anyone near 74.
+Each folder holds `neutral`, `happy`, `sad`, `angry`, `surprised` and `blush`, as `.webp` or `.png` (the game checks `.webp` first). All seven are done (December 2026), fitted from the sprite packs in the Life Sim Drive folder.
 
 The finished sprites are 950×1075, framed waist-up with the eyes 380 px from the top and the faces scaled to match. If you swap one in, keep that framing so people stand at the same size.
 
@@ -56,7 +55,6 @@ The finished sprites are 950×1075, framed waist-up with the eyes 380 px from th
 | Theo Park | `game/images/sprites/theo/` | Mid 20s. Messy dark hair, grey overshirt over a white tee, backpack strap. | Slice of Life pack: Haru's expression busts |
 | Nia Okafor | `game/images/sprites/nia/` | Late 20s. Big natural curls, black bodysuit, olive cargo pants. | spr4 pack: body 1 with the face overlays |
 | Marcus Bell | `game/images/sprites/marcus/` | Early 30s. Wavy brown hair, glasses, black turtleneck, long coat, ring on a chain. | Slice of Life pack: Ryo's expression busts |
-| June Whitaker | `game/images/sprites/june/` | Seventy-four. Still the placeholder. | none yet |
 | Kai Moreno | `game/images/sprites/kai/` | Late 20s. Long crimson hair, tan skin, choker, purple plaid crop shirt, black skirt, fishnets. | NekoPix "Gothic Girl" |
 | Elena Voss | `game/images/sprites/elena/` | Late 20s. Wild red hair over her eyes, ear piercings, grey turtleneck under a black crop top. | Maihi by AR_0, "casual" outfit |
 | Jordan Hale | `game/images/sprites/jordan/` | Mid 20s. Short blonde curls, sleeveless black turtleneck, red camera-bag strap. | spr3 pack, folder 2: body 10 with the face overlays |
@@ -75,7 +73,7 @@ Which source image became which expression:
 
 Not used: spr1 (red bob), the summer sprite, Nina, Sora, Mira and Kaede from the Slice of Life pack, KURO (non-commercial only), and the SCHOOL series (school uniforms; this cast is adults). They're still in Drive if someone new joins the cast.
 
-Their colors (used for name tags and highlights): Rosa orange, Theo mint, Nia yellow, Marcus periwinkle, June lavender, Kai pink, Elena lime, Jordan sky blue. Matching an outfit accent to the color helps.
+Their colors (used for name tags and highlights): Rosa orange, Theo mint, Nia yellow, Marcus periwinkle, Kai pink, Elena lime, Jordan sky blue. Matching an outfit accent to the color helps.
 
 ## Key art (CGs): optional, 21 files
 

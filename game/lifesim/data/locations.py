@@ -28,18 +28,6 @@ LOCATIONS = [
         'places': ['The building rooftop', 'Building rooftop'],
     },
     {
-        'id': 'apt2b',
-        'name': 'Apartment 2B',
-        'district': 'Your building',
-        'x': 41,
-        'y': 48,
-        'icon': '🫖',
-        'palette': ['#4a5a3a', '#232b1c'],
-        'scene': 'interior',
-        'blurb': 'June\'s place. Plants everywhere and a kettle always on.',
-        'places': ['Apartment 2B', 'Tea in Apartment 2B'],
-    },
-    {
         'id': 'cafe',
         'name': 'Juniper Café',
         'district': 'Larkspur',

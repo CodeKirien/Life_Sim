@@ -195,6 +195,15 @@ def upgrade(s):
     s.setdefault('queue', [])
     for p in D.people:
         s['people'].setdefault(p['id'], new_person())
+    # People taken out of the game (June, December 2026).
+    gone = [pid for pid in s['people'] if pid not in PEOPLE]
+    for pid in gone:
+        del s['people'][pid]
+    if gone:
+        s['queue'] = [q for q in s['queue'] if q.get('pid') not in gone]
+        s['texts'] = [t for t in s['texts'] if t.get('from') not in gone]
+        if s.get('pending') and s['pending'].get('pid') in gone:
+            s['pending'] = None
     s['log'].setdefault('dates', 0)
     s['v'] = 3
     return s
@@ -224,7 +233,7 @@ def spend(s, amt, label, cat=None):
     s['log']['spent'] += amt
     cat = cat or 'other'
     s['log']['spentBy'][cat] = s['log']['spentBy'].get(cat, 0) + amt
-    s['ledger'].insert(0, {'day': s['day'], 'amount': -amt, 'label': label})
+    s['ledger'].insert(0, {'day': s['day'], 'amount': -amt, 'label': label, 'cat': cat})
     del s['ledger'][120:]
     return amt
 
@@ -238,10 +247,11 @@ def contact_name(cid):
     return c['name'] if c else cid
 
 
-def add_text(s, frm, body, action=None):
+def add_text(s, frm, body, action=None, me=False):
+    """A text in the thread with `frm`. `me` marks one the player sent."""
     s['textSeq'] += 1
     s['texts'].append({'id': s['textSeq'], 'from': frm, 'body': fill(body, {'name': s['name']}), 'day': s['day'], 'slot': s['slot'],
-                       'read': False, 'action': action})
+                       'read': me, 'action': action, 'me': me})
     if len(s['texts']) > 300:
         s['texts'].pop(0)
 
@@ -909,7 +919,7 @@ def shift_pay(s, j, df):
     tips = 0
     if df.get('tips'):
         t = df['tips']
-        tips = t['base'] + t['perRank'] * (stat_rank(s, t['stat']) - 1)
+        tips = t['base'] + t['perRank'] * max(0, stat_rank(s, t['stat']) - 1)
     tips = int(round(tips * (0.8 + rand() * 0.4)))
     mult = cfg['holidayPay'] if day['federal'] else 1
     return {'pay': int(round(pay * mult)), 'tips': tips, 'holiday': mult > 1}
@@ -1017,6 +1027,9 @@ def answer_offer(s, offer_id, accept):
     j = next((x for x in s['jobs'] if x['id'] == o['job']), None)
     if accept and j:
         j['extra'].append({'day': o['day'], 'slot': o['slot'], 'heavy': o['heavy']})
+    who = o.get('who') or (JOBS[o['job']]['boss'] if o['job'] in JOBS else '')
+    add_text(s, 'jobs', D.texts['offerYesMe' if accept else 'offerNoMe']['body'], me=True)
+    add_text(s, 'jobs', fill(D.texts['offerYes' if accept else 'offerNo']['body'], {'who': who}))
     return None
 
 
@@ -1050,7 +1063,7 @@ def companions_for(s, day, slot):
 
 
 def earn_estimate(s, e):
-    return e['base'] + e['perRank'] * (stat_rank(s, e['stat']) - 1)
+    return e['base'] + e['perRank'] * max(0, stat_rank(s, e['stat']) - 1)
 
 
 ORDER = {'shift': 0, 'date': 1, 'moment': 1, 'invite': 2, 'interview': 3, 'event': 4, 'meet': 5, 'hangout': 6, 'activity': 7, 'scroll': 9}
@@ -1188,7 +1201,7 @@ def do_activity(s, act, res, companion=None, extra_pts=0):
     slot = SLOTS[s['slot']]
     if 'focus' in (act.get('tags') or []) and not companion:
         temp = cfg['phoneTemptation']
-        i = stat_rank(s, 'discipline') - 1
+        i = max(0, stat_rank(s, 'discipline') - 1)
         p = temp[i] if 0 <= i < len(temp) else 0
         if rand() < p:
             res['tempted'] = True
@@ -1468,9 +1481,9 @@ def create_offer(s, j):
     s['flags']['offerSeq'] = s['flags'].get('offerSeq', 0) + 1
     oid = s['flags']['offerSeq']
     pay = shift_pay(s, j, df)['pay']
-    s['offers'].append({'id': oid, 'job': j['id'], 'day': c['d'], 'slot': c['slot'], 'heavy': c['heavy'], 'pay': pay})
     cw = df.get('coworker')
     who = PEOPLE[cw]['short'] if cw and s['people'][cw]['met'] else df['boss']
+    s['offers'].append({'id': oid, 'job': j['id'], 'day': c['d'], 'slot': c['slot'], 'heavy': c['heavy'], 'pay': pay, 'who': who})
     add_text(s, 'jobs', fill(D.texts['shiftOffer']['body'], {'who': who, 'slot': SLOT_NAME[c['slot']].lower(), 'date': day_label(c['d']), 'pay': money(pay)}),
              {'type': 'offer', 'offer': oid})
 

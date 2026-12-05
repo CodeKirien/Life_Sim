@@ -2,7 +2,7 @@
 
 A visual novel life sim and dating sim about one year in a new city, made with [Ren'Py](https://www.renpy.org/) 8. It builds for Windows, Mac, Linux, the web (itch.io) and Android.
 
-You get four slots a day for 365 days. Each slot, pick a place on the city map, then what to do there. Pay rent, keep a job, grow six social stats, and get close to eight people with their own stories. Seven of them might fall for you, depending on who you are. Date one of them, carefully: one partner at a time, and people talk. On Day 365 you get a year in review.
+You get four slots a day for 365 days. Each slot, pick a place on the city map, then what to do there. Pay rent, keep a job, grow six social stats, and get close to seven people with their own stories. Any of them might fall for you, depending on who you are. Date one of them, carefully: one partner at a time, and people talk. On Day 365 you get a year in review.
 
 Rated for mature themes (romance, drinking, grief). Nothing explicit: the big moments fade to black.
 

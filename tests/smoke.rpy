@@ -125,7 +125,7 @@ testcase dating:
     pause 0.6
     $ shot("24-date-card")
 
-# The phone skin's extras: a text notification, a chat with typing dots, and the call before a breakup.
+# The phone skin's extras: a text notification, a chat, answering a shift offer (with typing dots), and the call before a breakup.
 testcase phone:
     run Start("debug_dating")
     pause until screen "city_map" timeout 20
@@ -139,9 +139,22 @@ testcase phone:
     $ shot("41-texts")
     run Function(ls_open_thread, 'rosa')
     pause 0.5
-    $ shot("42-typing")
-    pause 4.0
-    $ shot("43-thread")
+    $ shot("42-thread")
+    assert eval (ls_phone_reveal == len(ls_thread_texts('rosa')))
+    # Answering a shift offer: your reply at once, then their typing dots, then their reply.
+    $ gs['offers'].append({'id': 999, 'job': 'none', 'day': gs['day'] + 2, 'slot': 'evening', 'heavy': False, 'pay': 90, 'who': 'Dana'})
+    $ E.add_text(gs, 'jobs', "Dana: Hey, any chance you could cover an evening shift? Pays $90.", {'type': 'offer', 'offer': 999})
+    run Function(ls_open_thread, 'jobs')
+    pause 0.4
+    run Function(ls_answer_offer, 999, True)
+    pause 0.3
+    $ shot("43-typing")
+    pause 3.0
+    $ shot("43b-reply")
+    assert eval (ls_phone_reveal == len(ls_thread_texts('jobs')))
+    $ E.earn(gs, 240, 'Juniper Café shift')
+    $ E.spend(gs, 55, 'Groceries', 'groceries')
+    $ E.spend(gs, 12, 'The Lantern (open mic)', 'activities')
     run Function(ls_phone_go, 'bank')
     pause 0.5
     $ shot("44-bank")
