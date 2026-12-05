@@ -65,6 +65,7 @@ tools/
   simulate.py         plays whole years headless to check balance
   check_data.py       every scene the engine can ask for exists; every place, stat and spot is real
   test.sh             data check, simulator, Ren'Py lint and the playthroughs, with screenshots
+  to_renpy.js         the one-time converter from the HTML version (kept as a record; see its header)
 docs/DECISIONS.md     design decisions and tuning
 docs/ART_LIST.md      every art file the game looks for
 ```

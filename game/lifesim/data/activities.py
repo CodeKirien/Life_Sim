@@ -1,5 +1,5 @@
 # Things to do. `text` is a line of narration picked at random afterwards.
-# Converted from the HTML version (the converter, tools/to_renpy.js, is in git history). This file is the source now.
+# Converted from the HTML version by tools/to_renpy.js. This file is the source now: edit it directly.
 # Dialogue for these lives in game/story/*.rpy.
 
 ACTIVITIES = [

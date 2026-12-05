@@ -1,5 +1,5 @@
 # Nia Okafor: The Scholar.
-# Converted from the HTML version (the converter, tools/to_renpy.js, is in git history). This file is the source now.
+# Converted from the HTML version by tools/to_renpy.js. This file is the source now: edit it directly.
 #
 # How these labels are played: the game sets the scene (background, and this person at center) and then calls a label.
 # Each label leaves the stage as it found it. Options call ls_resolve(...) the moment they're picked;

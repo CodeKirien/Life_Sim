@@ -1,5 +1,5 @@
 # Who speaks. Each person's sprite images are "<id> <expression>" (see images.rpy).
-# Converted from the HTML version. Edit freely.
+# Converted from the HTML version by tools/to_renpy.js. Edit freely.
 
 define mc = Character("[player_name]", color="#3ef0c0")
 
