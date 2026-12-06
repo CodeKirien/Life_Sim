@@ -44,9 +44,9 @@ Each placeholder background shows the exact file it's waiting for in its top-rig
 | Starlite Diner | `diner-day.webp`, `diner-evening.webp`, `diner-night.webp` | Open 24 hours. Chrome, neon, pie, and night-shift workers. |
 | Downtown | `downtown-day.webp`, `downtown-evening.webp`, `downtown-night.webp` | Office towers, a mall, a big grocery store, and the civic center. |
 
-## Character sprites: 7 people × 6 expressions (42 files)
+## Character sprites: 20 people × 6 expressions (120 files)
 
-Each folder holds `neutral`, `happy`, `sad`, `angry`, `surprised` and `blush`, as `.webp` or `.png` (the game checks `.webp` first). All seven are done (December 2026), fitted from the sprite packs in the Life Sim Drive folder.
+Each folder holds `neutral`, `happy`, `sad`, `angry`, `surprised` and `blush`, as `.webp` or `.png` (the game checks `.webp` first). All twenty are done (December 2026), fitted from the sprite packs in the Life Sim Drive folder.
 
 The finished sprites are 950×1075, framed waist-up with the eyes 380 px from the top and the faces scaled to match. If you swap one in, keep that framing so people stand at the same size.
 
@@ -59,6 +59,19 @@ The finished sprites are 950×1075, framed waist-up with the eyes 380 px from th
 | Kai Moreno | `game/images/sprites/kai/` | Late 20s. Long crimson hair, tan skin, choker, purple plaid crop shirt, black skirt, fishnets. | NekoPix "Gothic Girl" |
 | Elena Voss | `game/images/sprites/elena/` | Late 20s. Wild red hair over her eyes, ear piercings, grey turtleneck under a black crop top. | Maihi by AR_0, "casual" outfit |
 | Jordan Hale | `game/images/sprites/jordan/` | Mid 20s. Short blonde curls, sleeveless black turtleneck, red camera-bag strap. | spr3 pack, folder 2: body 10 with the face overlays |
+| Ash Moreau | `game/images/sprites/ash/` | 22. Short silver-blue hair with a clip, blue eyes, brown hoodie. | SCHOOL series: boy4 PSD, casual outfit |
+| Wren Ashby | `game/images/sprites/wren/` | 24. Black hair in a bun, green glasses, cardigan. | SCHOOL series: girl2 PSD, casual outfit |
+| Han Tran | `game/images/sprites/han/` | 22. Pale blue hair, beauty mark, basketball jersey over a white shirt. | SCHOOL series: huunhan PSD, basketball jersey |
+| Lan Nguyen | `game/images/sprites/lan/` | 21. Black hair fading to blue, cat-print shirt. | SCHOOL series: lanchi PSD, casual outfit with the cat print |
+| Minh Le | `game/images/sprites/minh/` | 22. Dark hair with green-yellow tips, oversized hoodie. | SCHOOL series: minhhieu PSD, jacket |
+| Bao Pham | `game/images/sprites/bao/` | 21. Peach-orange hair, tan skin, red open jacket. | SCHOOL series: uybach PSD, casual outfit |
+| Vic Castellano | `game/images/sprites/vic/` | 27. Red bob, black tee, high-waisted black jeans. | spr1 pack: body 1 with the face overlays |
+| Ezra Vance | `game/images/sprites/ezra/` | 30. Black hair, violet eyes, black turtleneck, long dark coat, amethyst pendant. | KURO by the KURO artist (non-commercial only, see below) |
+| Vera Kessler | `game/images/sprites/vera/` | 31. Long dark violet hair, white shirt, black blazer, earrings. | Slice of Life pack: Kaede's expression busts |
+| Mika Sato | `game/images/sprites/mika/` | 24. Long pink hair with a black bow, crop top, pink-and-white jacket. | Slice of Life pack: Mira's expression busts |
+| Nora Bell | `game/images/sprites/nora/` | 26. Long light brown hair with a braid, cream off-shoulder sweater. | Slice of Life pack: Nina's expression busts |
+| Sasha Volkova | `game/images/sprites/sasha/` | 25. Long silver hair, headphones, white tank, black jacket. | Slice of Life pack: Sora's expression busts |
+| Luna Reyes | `game/images/sprites/luna/` | 24. Wavy black-purple hair, teal eyes, pink tee. | The summer sprite (summer_main and summer_1 to 8) |
 
 Which source image became which expression:
 
@@ -71,12 +84,22 @@ Which source image became which expression:
 | Kai | silence | smile | sad | angry | scared | blush |
 | Elena | happy brows, neutral mouth | happy brows, grin | sad brows, sad mouth | angry brows, angry mouth | happy brows, "o" mouth | sad brows, smile, blush marks |
 | Jordan | face smile7 | face smile10 | face sad3 | face angry4 | face sus1 | face smile9 |
+| Ash, Wren, Han, Lan, Minh, Bao | PSD: neutral mouth, eyes, brows | PSD: smile or grin | PSD: sad mouth and brows | PSD: angry mouth and brows | PSD: open mouth | PSD: smile + a drawn blush |
+| Vic | face smile1 | face happy1 | face worried1 | face angry1 | face confused1 | face happy2 + drawn blush |
+| Ezra | KURO-4 | KURO-1 | KURO-3 | KURO-2 | KURO-3 | KURO-4 + drawn blush |
+| Vera | Kaede_Neutral | Kaede_Smiling | Kaede_Sad | Kaede_Angry | Kaede_Surprised | Kaede_Flustered |
+| Mika | Mira_Neutral | Mira_Smiling | Mira_Sad | Mira_Annoyed | Mira_Surprised | Mira_Flustered |
+| Nora | Nina_Neutral | Nina_Smiling | Nina_Sad | Nina_Annoyed | Nina_Surprised | Nina_Flustered |
+| Sasha | Sora_Neutral | Sora_Smiling | Sora_Sad | Sora_Angry | Sora_Shocked | Sora_Flustered (gray backgrounds removed) |
+| Luna | summer_main | summer_6 | summer_4 | summer_5 | summer_7 | summer_3 + drawn blush |
 
-Not used: spr1 (red bob), the summer sprite, Nina, Sora, Mira and Kaede from the Slice of Life pack, KURO (non-commercial only), and the SCHOOL series (school uniforms; this cast is adults). They're still in Drive if someone new joins the cast.
+Not used: the SCHOOL series mascot (SCHOOL~MASCOT.psd: it's not a person, and it's too big for the Drive connector), and the second set of spr3 bodies (folder 2's bodies 6-17 are Jordan in other outfits, not a new person). Everything else in the folders is now someone in the cast.
 
-Their colors (used for name tags and highlights): Rosa orange, Theo mint, Nia yellow, Marcus periwinkle, Kai pink, Elena lime, Jordan sky blue. Matching an outfit accent to the color helps.
+**KURO (Ezra) is licensed for non-commercial use only.** The game is free, so he's fine for now. Before any paid release, crowdfunding or sale, replace Ezra's sprites (or remove him): see DECISIONS.md.
 
-## Key art (CGs): optional, 21 files
+Their colors (used for name tags and highlights): Rosa orange, Theo mint, Nia yellow, Marcus periwinkle, Kai pink, Elena lime, Jordan sky blue. Matching an outfit accent to the color helps. New in this version: Ash #aab8ff, Wren #b5f04a, Han #ffb000, Lan #6f8cff, Minh #e6d34a, Bao #ff7a4a, Vic #ff3b5c, Ezra #9a7aff, Vera #c07ad0, Mika #ff9ad5, Nora #e8c49a, Sasha #d8dce8, Luna #3ad6d0.
+
+## Key art (CGs): optional, 60 files
 
 Full-screen images for the big romance moments. They show over the background while the scene plays. Rating: mature but not explicit. The morning-after images should be the morning after, not the night.
 
@@ -103,6 +126,45 @@ Full-screen images for the big romance moments. They show over the background wh
 | `jordan-kiss.webp` | Jordan: the first kiss |
 | `jordan-morning.webp` | Jordan: the morning after (nothing explicit) |
 | `jordan-rank10.webp` | Jordan: the romance Rank 10 scene, "Harbor Light" |
+| `ash-kiss.webp` | Ash: the first kiss |
+| `ash-morning.webp` | Ash: the morning after (nothing explicit) |
+| `ash-rank10.webp` | Ash: the romance Rank 10 scene, "Your Shadow" |
+| `wren-kiss.webp` | Wren: the first kiss |
+| `wren-morning.webp` | Wren: the morning after (nothing explicit) |
+| `wren-rank10.webp` | Wren: the romance Rank 10 scene, "The Joke" |
+| `han-kiss.webp` | Han: the first kiss |
+| `han-morning.webp` | Han: the morning after (nothing explicit) |
+| `han-rank10.webp` | Han: the romance Rank 10 scene, "Twelve Minutes" |
+| `lan-kiss.webp` | Lan: the first kiss |
+| `lan-morning.webp` | Lan: the morning after (nothing explicit) |
+| `lan-rank10.webp` | Lan: the romance Rank 10 scene, "Strangers" |
+| `minh-kiss.webp` | Minh: the first kiss |
+| `minh-morning.webp` | Minh: the morning after (nothing explicit) |
+| `minh-rank10.webp` | Minh: the romance Rank 10 scene, "Night Shift" |
+| `bao-kiss.webp` | Bao: the first kiss |
+| `bao-morning.webp` | Bao: the morning after (nothing explicit) |
+| `bao-rank10.webp` | Bao: the romance Rank 10 scene, "Curtain" |
+| `vic-kiss.webp` | Vic: the first kiss |
+| `vic-morning.webp` | Vic: the morning after (nothing explicit) |
+| `vic-rank10.webp` | Vic: the romance Rank 10 scene, "Full Speed" |
+| `ezra-kiss.webp` | Ezra: the first kiss |
+| `ezra-morning.webp` | Ezra: the morning after (nothing explicit) |
+| `ezra-rank10.webp` | Ezra: the romance Rank 10 scene, "The Name" |
+| `vera-kiss.webp` | Vera: the first kiss |
+| `vera-morning.webp` | Vera: the morning after (nothing explicit) |
+| `vera-rank10.webp` | Vera: the romance Rank 10 scene, "Above the Laundromat" |
+| `mika-kiss.webp` | Mika: the first kiss |
+| `mika-morning.webp` | Mika: the morning after (nothing explicit) |
+| `mika-rank10.webp` | Mika: the romance Rank 10 scene, "Save Point" |
+| `nora-kiss.webp` | Nora: the first kiss |
+| `nora-morning.webp` | Nora: the morning after (nothing explicit) |
+| `nora-rank10.webp` | Nora: the romance Rank 10 scene, "Spring" |
+| `sasha-kiss.webp` | Sasha: the first kiss |
+| `sasha-morning.webp` | Sasha: the morning after (nothing explicit) |
+| `sasha-rank10.webp` | Sasha: the romance Rank 10 scene, "Quiet" |
+| `luna-kiss.webp` | Luna: the first kiss |
+| `luna-morning.webp` | Luna: the morning after (nothing explicit) |
+| `luna-rank10.webp` | Luna: the romance Rank 10 scene, "The Same Beach" |
 
 To add a CG anywhere else, put `$ ls_cg('some-id')` in a scene in `game/story/` and `game/images/cg/some-id.webp` in the folder. `$ ls_cg(None)` hides it again. A CG whose file is missing is skipped.
 

@@ -2,7 +2,7 @@
 
 A visual novel life sim and dating sim about one year in a new city, made with [Ren'Py](https://www.renpy.org/) 8. It builds for Windows, Mac, Linux, the web (itch.io) and Android.
 
-You get four slots a day for 365 days. Each slot, pick a place on the city map, then what to do there. Pay rent, keep a job, grow six social stats, and get close to seven people with their own stories. Any of them might fall for you, depending on who you are. Date one of them, carefully: one partner at a time, and people talk. On Day 365 you get a year in review.
+You get four slots a day for 365 days. Each slot, pick a place on the city map, then what to do there. Pay rent, keep a job, grow six social stats, and get close to twenty people with their own stories. Any of them might fall for you, depending on who you are. Date one of them, carefully: one partner at a time, and people talk. On Day 365 you get a year in review.
 
 Rated for mature themes (romance, drinking, grief). Nothing explicit: the big moments fade to black.
 
@@ -124,5 +124,9 @@ The playthroughs (`tests/smoke.rpy`) start a new game and visit the map, a locat
   - Kai: "Gothic Girl" sprite pack by NekoPix
   - Elena: Maihi sprite by AR_0
   - Rosa, Nia and Jordan: the spr2, spr4 and spr3 sprite packs by ARTIST NAME NEEDED (their license asks for credit; the name wasn't in the files)
-  - Theo and Marcus: Haru and Ryo from the Slice of Life sprite pack by ARTIST NAME NEEDED
+  - Theo, Marcus, Vera, Mika, Nora and Sasha: Haru, Ryo, Kaede, Mira, Nina and Sora from the Slice of Life sprite pack by ARTIST NAME NEEDED
+  - Vic: the spr1 sprite pack by ARTIST NAME NEEDED (same series as spr2 to spr4)
+  - Ash, Wren, Han, Lan, Minh and Bao: the SCHOOL character series (boy4, girl2, huunhan, lanchi, minhhieu, uybach) by ARTIST NAME NEEDED
+  - Luna: the "summer" sprite by ARTIST NAME NEEDED
+  - Ezra: KURO by ARTIST NAME NEEDED. **Non-commercial use only.** Life Sim is free; if it is ever sold, crowdfunded or monetized, Ezra's sprites must be replaced or he must be removed first.
 - Fonts: Oswald, Space Mono, Inter and Liberation Sans, under the SIL Open Font License
